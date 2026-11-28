@@ -11,13 +11,15 @@ import { GroupBadge } from "./ui";
 type Row = Country & { rank: number | null; unbanked: number | null };
 
 const people = (n: number | null) =>
-  n === null ? "—" : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : `${Math.round(n / 1e3)}K`;
+  n === null ? "—" : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n < 1000 ? "<1K" : `${Math.round(n / 1e3)}K`;
 
 export function CountryTable({ rows }: { rows: Row[] }) {
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<Group | "All">("All");
   const [region, setRegion] = useState("All");
   const [sort, setSort] = useState<"ready" | "excluded">("ready");
+  const PAGE = 20;
+  const [limit, setLimit] = useState(PAGE);
   const regions = useMemo(() => [...new Set(rows.map((r) => r.region))].sort(), [rows]);
 
   const shown = rows
@@ -41,7 +43,7 @@ export function CountryTable({ rows }: { rows: Row[] }) {
             </button>
           ))}
         </div>
-        <div role="tablist" aria-label="Filter by group" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+        <div role="tablist" aria-label="Filter by group" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 pr-8 [mask-image:linear-gradient(to_right,black_80%,transparent)] md:pr-1 md:[mask-image:none]">
           {(["All", ...GROUPS] as const).map((g) => (
             <button key={g} role="tab" aria-selected={group === g} onClick={() => setGroup(g)}
               className={`press h-9 shrink-0 rounded-full px-3.5 text-[13px] font-medium ${group === g ? "bg-ink text-white" : "bg-canvas text-ink-2 hover:bg-line"}`}>
@@ -49,7 +51,7 @@ export function CountryTable({ rows }: { rows: Row[] }) {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <label className="relative flex-1">
             <span className="sr-only">Search countries</span>
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
@@ -58,7 +60,7 @@ export function CountryTable({ rows }: { rows: Row[] }) {
           </label>
           <label>
             <span className="sr-only">Region</span>
-            <select value={region} onChange={(e) => setRegion(e.target.value)} className="h-10 max-w-[11rem] rounded-full border border-line-strong bg-surface px-3 text-sm outline-none focus:border-brand">
+            <select value={region} onChange={(e) => setRegion(e.target.value)} className="h-10 w-full rounded-full border border-line-strong bg-surface px-3 text-sm outline-none focus:border-brand sm:w-auto sm:max-w-[13rem]">
               <option value="All">All regions</option>
               {regions.map((r) => <option key={r}>{r}</option>)}
             </select>
@@ -89,7 +91,7 @@ export function CountryTable({ rows }: { rows: Row[] }) {
               </tr>
             </thead>
             <tbody>
-              {shown.map((r) => (
+              {shown.slice(0, limit).map((r) => (
                 <tr key={r.country_code} className="group border-b border-line last:border-0 hover:bg-brand-soft/50">
                   <td className="tnum px-3 py-3 text-muted">{r.rank ?? "—"}</td>
                   <td className="px-3 py-3">
@@ -118,7 +120,7 @@ export function CountryTable({ rows }: { rows: Row[] }) {
 
           {/* Mobile list */}
           <ul className="mt-4 flex flex-col divide-y divide-line md:hidden">
-            {shown.map((r) => (
+            {shown.slice(0, limit).map((r) => (
               <li key={r.country_code}>
                 <Link href={`/explore/${r.country_code}`} className="flex items-center gap-3 py-3">
                   <span className="tnum w-6 text-sm text-muted">{r.rank ?? "—"}</span>
@@ -137,7 +139,12 @@ export function CountryTable({ rows }: { rows: Row[] }) {
           </ul>
         </>
       )}
-      <p className="mt-4 text-xs text-muted">Showing {shown.length} of {rows.length} countries. Countries missing a whole pillar are listed last and not ranked.</p>
+      {shown.length > limit && (
+        <button type="button" onClick={() => setLimit((l) => l + PAGE * 2)} className="press mt-4 flex h-11 w-full items-center justify-center rounded-full border border-line-strong text-sm font-semibold hover:bg-canvas">
+          Show more ({shown.length - limit} left)
+        </button>
+      )}
+      <p className="mt-4 text-xs text-muted">Showing {Math.min(limit, shown.length)} of {shown.length} countries. Countries missing a whole pillar are listed last and not ranked.</p>
     </div>
   );
 }

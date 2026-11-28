@@ -3,13 +3,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, UserRoundSearch, Globe2, BookOpen } from "lucide-react";
+import { Home, UserRoundSearch, Globe2, BookOpen, ChartColumnBig } from "lucide-react";
 import { Logo } from "./Logo";
 
 const NAV = [
   { href: "/", label: "Home", short: "Home", icon: Home },
   { href: "/check", label: "Check a profile", short: "Check", icon: UserRoundSearch },
   { href: "/explore", label: "Country explorer", short: "Countries", icon: Globe2 },
+  { href: "/insights", label: "Insights", short: "Insights", icon: ChartColumnBig },
   { href: "/about", label: "About & method", short: "About", icon: BookOpen },
 ];
 
@@ -101,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <Suspense fallback={<BottomLinks path={null} />}>
           <ActiveBottom />

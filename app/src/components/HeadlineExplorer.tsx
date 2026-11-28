@@ -6,9 +6,11 @@ import { ChevronDown, Users, Landmark, Leaf, ArrowRight, X } from "lucide-react"
 import type { Group } from "@/lib/contract";
 import { GROUP_STYLE } from "@/lib/groups";
 import { CountUp } from "./CountUp";
+import { Bars } from "./Bars";
 import { GroupScatter, type Point } from "./GroupScatter";
 
-export type BarRow = { code?: string; label: string; value: number; note?: string };
+export type { BarRow } from "./Bars";
+import type { BarRow } from "./Bars";
 
 export type HeadlineData = {
   unbanked: { total: number; sharePct: number | null; economies: number; topCountries: BarRow[]; byRegion: BarRow[] };
@@ -21,44 +23,17 @@ type Key = "unbanked" | "gender" | "leaders";
 const people = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : `${Math.round(n / 1e3)}K`);
 const st = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
-function Bars({ rows, format, color }: { rows: BarRow[]; format: (v: number) => string; color: string }) {
-  const max = Math.max(...rows.map((r) => Math.abs(r.value)), 1);
-  return (
-    <ol className="flex flex-col gap-2.5">
-      {rows.map((r, i) => {
-        const inner = (
-          <>
-            <span className="tnum w-5 shrink-0 text-xs text-muted">{i + 1}</span>
-            <span className="w-36 shrink-0 truncate text-sm sm:w-44">{r.label}</span>
-            <span className="relative h-6 flex-1 overflow-hidden rounded-sm bg-canvas">
-              <span className="grow-x absolute inset-y-0 left-0 rounded-sm" style={{ width: `${(Math.max(0, r.value) / max) * 100}%`, background: color, ...st(i) }} />
-            </span>
-            <span className="tnum w-16 shrink-0 text-right text-sm font-semibold">{format(r.value)}</span>
-          </>
-        );
-        return (
-          <li key={r.label} className="enter" style={st(i)}>
-            {r.code ? (
-              <Link href={`/explore/${r.code}`} className="group -mx-2 flex items-center gap-3 rounded-md px-2 py-0.5 transition-colors hover:bg-canvas">
-                {inner}
-              </Link>
-            ) : (
-              <div className="flex items-center gap-3 py-0.5">{inner}</div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 function Panel({ k, d, onClose }: { k: Key; d: HeadlineData; onClose: () => void }) {
+  const href = { unbanked: "/insights/unbanked", gender: "/insights/gender-gap", leaders: "/insights/leaders" }[k];
   const head = (title: string, sub: string) => (
     <div className="mb-5 flex items-start justify-between gap-4">
       <div>
         <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
         <p className="mt-0.5 text-[13px] text-muted">{sub}</p>
       </div>
+      <Link href={href} className="press group ml-auto hidden h-9 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-medium text-white hover:bg-ink-2 sm:inline-flex">
+        Explore in depth <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+      </Link>
       <button type="button" onClick={onClose} aria-label="Close" className="press grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-canvas">
         <X size={18} aria-hidden />
       </button>
@@ -187,6 +162,12 @@ export function HeadlineExplorer({ data }: { data: HeadlineData }) {
       {open && (
         <section id="headline-panel" key={open} className="enter mt-4 rounded-lg border border-line bg-surface p-5 sm:p-6" aria-live="polite">
           <Panel k={open} d={data} onClose={() => setOpen(null)} />
+          <Link
+            href={{ unbanked: "/insights/unbanked", gender: "/insights/gender-gap", leaders: "/insights/leaders" }[open]}
+            className="press mt-6 flex h-11 items-center justify-center gap-1.5 rounded-full border border-line-strong text-sm font-semibold hover:bg-canvas sm:hidden"
+          >
+            Explore in depth <ArrowRight size={15} aria-hidden />
+          </Link>
         </section>
       )}
     </div>

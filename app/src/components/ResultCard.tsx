@@ -51,8 +51,8 @@ function WhatHelps({ result }: { result: Prediction }) {
             const after = pctOf(l.probability);
             return (
               <li key={l.key} className="enter" style={stagger(i + 1)}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[15px]">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="min-w-0 text-[15px] leading-snug">
                     {i === 0 && <span className="pop mr-1.5 inline-block rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink" style={stagger(3)}>Biggest gain</span>}
                     If they {l.label.charAt(0).toLowerCase() + l.label.slice(1)}
                   </span>

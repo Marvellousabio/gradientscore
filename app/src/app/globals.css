@@ -29,7 +29,19 @@
   --radius-lg: 16px;
 }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* Phones: 16px inputs stop iOS from zooming the page on focus. */
+@media (max-width: 639px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* Swipeable strips (tabs, filters) without a visible scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Nothing should push the page sideways on a phone. */
+main { overflow-x: clip; }
 body { background: var(--color-canvas); color: var(--color-ink); }
 
 .tnum { font-variant-numeric: tabular-nums; }
