@@ -1,0 +1,258 @@
+"use client";
+
+import { useState } from "react";
+import { Loader2, RotateCcw, UserRoundSearch, AlertCircle } from "lucide-react";
+import { EDUCATION, QUINTILES, HAS_URBAN_FIELD, PredictionSchema, type Prediction } from "@/lib/contract";
+import { BTN, BTN_BASE, Card } from "./ui";
+import { ResultCard, ResultSkeleton } from "./ResultCard";
+
+type Option = { code: string; name: string };
+
+type FormState = {
+  country_code: string;
+  age: string;
+  gender: "" | "female" | "male";
+  education: "" | "primary_or_less" | "secondary" | "tertiary";
+  income_quintile: string;
+  employed: boolean | null;
+  has_mobile_phone: boolean | null;
+  uses_internet: boolean | null;
+  urban: boolean | null;
+};
+
+const EMPTY: FormState = {
+  country_code: "", age: "", gender: "", education: "", income_quintile: "",
+  employed: null, has_mobile_phone: null, uses_internet: null, urban: null,
+};
+
+// The demo profile from the pitch script (plan §8).
+const EXAMPLE: FormState = {
+  country_code: "NGA", age: "27", gender: "female", education: "primary_or_less", income_quintile: "1",
+  employed: false, has_mobile_phone: false, uses_internet: false, urban: false,
+};
+
+type Errors = Partial<Record<keyof FormState | "form", string>>;
+
+function validate(f: FormState): Errors {
+  const e: Errors = {};
+  if (!f.country_code) e.country_code = "Choose a country";
+  const age = Number(f.age);
+  if (!f.age) e.age = "Enter an age";
+  else if (!Number.isInteger(age)) e.age = "Age must be a whole number";
+  else if (age < 15 || age > 99) e.age = "Age must be between 15 and 99";
+  if (!f.gender) e.gender = "Choose one";
+  if (!f.education) e.education = "Choose an education level";
+  if (!f.income_quintile) e.income_quintile = "Choose an income group";
+  if (f.employed === null) e.employed = "Choose yes or no";
+  if (f.has_mobile_phone === null) e.has_mobile_phone = "Choose yes or no";
+  if (f.uses_internet === null) e.uses_internet = "Choose yes or no";
+  if (HAS_URBAN_FIELD && f.urban === null) e.urban = "Choose one";
+  return e;
+}
+
+const LABEL = "mb-1.5 block text-sm font-medium text-ink-2";
+const FIELD =
+  "h-11 w-full rounded-sm border bg-surface px-3 text-[15px] text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20";
+
+function FieldError({ id, msg }: { id: string; msg?: string }) {
+  if (!msg) return null;
+  return <p id={id} className="mt-1 text-[13px] text-danger">{msg}</p>;
+}
+
+function Segmented<T extends string | boolean>({ name, label, value, options, onChange, error }: {
+  name: string; label: string; value: T | null | ""; options: { value: T; label: string }[];
+  onChange: (v: T) => void; error?: string;
+}) {
+  return (
+    <fieldset aria-describedby={error ? `${name}-err` : undefined}>
+      <legend className={LABEL}>{label}</legend>
+      <div className={`grid gap-1 rounded-sm border bg-canvas p-1 ${error ? "border-danger" : "border-line"}`} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        {options.map((o) => {
+          const on = value === o.value;
+          return (
+            <label key={String(o.value)} className={`flex h-10 cursor-pointer items-center justify-center rounded-[6px] text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${on ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+              <input type="radio" name={name} className="sr-only" checked={on} onChange={() => onChange(o.value)} />
+              {o.label}
+            </label>
+          );
+        })}
+      </div>
+      <FieldError id={`${name}-err`} msg={error} />
+    </fieldset>
+  );
+}
+
+const YES_NO = [{ value: true, label: "Yes" }, { value: false, label: "No" }];
+
+export function ProfileForm({ countries, initialCountry }: { countries: Option[]; initialCountry?: string }) {
+  const [form, setForm] = useState<FormState>({ ...EMPTY, country_code: initialCountry ?? "" });
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [result, setResult] = useState<Prediction | null>(null);
+  const [serverError, setServerError] = useState("");
+
+  const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
+  };
+
+  async function submit(f: FormState = form) {
+    const e = validate(f);
+    setErrors(e);
+    if (Object.keys(e).length) {
+      document.getElementById(Object.keys(e)[0])?.focus();
+      return;
+    }
+    setStatus("loading");
+    setServerError("");
+    try {
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          country_code: f.country_code,
+          age: Number(f.age),
+          gender: f.gender,
+          education: f.education,
+          income_quintile: Number(f.income_quintile),
+          employed: f.employed,
+          has_mobile_phone: f.has_mobile_phone,
+          uses_internet: f.uses_internet,
+          ...(HAS_URBAN_FIELD ? { urban: f.urban } : {}),
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        if (data?.fields) setErrors(data.fields);
+        throw new Error(data?.error ?? "We couldn't get a result.");
+      }
+      const parsed = PredictionSchema.safeParse(data);
+      if (!parsed.success) throw new Error("We got an unexpected answer. Please try again.");
+      setResult(parsed.data);
+      setStatus("done");
+      if (window.innerWidth < 1024) requestAnimationFrame(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    } catch (err) {
+      setServerError(
+        err instanceof Error && err.name !== "TimeoutError" && err.name !== "TypeError"
+          ? err.message
+          : "We couldn't reach the model. Check your connection and try again.",
+      );
+      setStatus("error");
+    }
+  }
+
+  const useExample = () => {
+    setForm(EXAMPLE);
+    setErrors({});
+    void submit(EXAMPLE);
+  };
+
+  const err = (k: keyof FormState) => (errors[k] ? "border-danger" : "border-line-strong");
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+      <Card className="self-start">
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          className="flex flex-col gap-5"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold">About the person</h2>
+            <button type="button" onClick={useExample} className="h-11 rounded-full px-3 text-sm font-medium text-brand-ink hover:bg-brand-soft">
+              Try an example
+            </button>
+          </div>
+
+          <div>
+            <label htmlFor="country_code" className={LABEL}>Country</label>
+            <select id="country_code" value={form.country_code} onChange={(e) => set("country_code", e.target.value)} className={`${FIELD} ${err("country_code")}`} aria-invalid={!!errors.country_code} aria-describedby="country_code-err">
+              <option value="">Choose a country</option>
+              {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+            </select>
+            <FieldError id="country_code-err" msg={errors.country_code} />
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="age" className={LABEL}>Age</label>
+              <input id="age" inputMode="numeric" pattern="[0-9]*" placeholder="15 to 99" value={form.age} onChange={(e) => set("age", e.target.value.replace(/[^0-9]/g, "").slice(0, 2))} className={`tnum ${FIELD} ${err("age")}`} aria-invalid={!!errors.age} aria-describedby="age-err" />
+              <FieldError id="age-err" msg={errors.age} />
+            </div>
+            <Segmented name="gender" label="Gender" value={form.gender} error={errors.gender} onChange={(v) => set("gender", v)} options={[{ value: "female", label: "Female" }, { value: "male", label: "Male" }]} />
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="education" className={LABEL}>Education</label>
+              <select id="education" value={form.education} onChange={(e) => set("education", e.target.value as FormState["education"])} className={`${FIELD} ${err("education")}`} aria-invalid={!!errors.education} aria-describedby="education-err">
+                <option value="">Choose a level</option>
+                {EDUCATION.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <FieldError id="education-err" msg={errors.education} />
+            </div>
+            <div>
+              <label htmlFor="income_quintile" className={LABEL}>Income group <span className="font-normal text-muted">(in their country)</span></label>
+              <select id="income_quintile" value={form.income_quintile} onChange={(e) => set("income_quintile", e.target.value)} className={`${FIELD} ${err("income_quintile")}`} aria-invalid={!!errors.income_quintile} aria-describedby="income_quintile-err">
+                <option value="">Choose a group</option>
+                {QUINTILES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <FieldError id="income_quintile-err" msg={errors.income_quintile} />
+            </div>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-3">
+            <Segmented name="employed" label="In the workforce?" value={form.employed} error={errors.employed} onChange={(v) => set("employed", v)} options={YES_NO} />
+            <Segmented name="has_mobile_phone" label="Owns a mobile phone?" value={form.has_mobile_phone} error={errors.has_mobile_phone} onChange={(v) => set("has_mobile_phone", v)} options={YES_NO} />
+            <Segmented name="uses_internet" label="Has used the internet?" value={form.uses_internet} error={errors.uses_internet} onChange={(v) => set("uses_internet", v)} options={YES_NO} />
+          </div>
+
+          {HAS_URBAN_FIELD && (
+            <Segmented name="urban" label="Lives in" value={form.urban} error={errors.urban} onChange={(v) => set("urban", v)} options={[{ value: true, label: "City or town" }, { value: false, label: "Rural area" }]} />
+          )}
+
+          <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => { setForm(EMPTY); setErrors({}); setResult(null); setStatus("idle"); }} className={`${BTN_BASE} ${BTN.secondary}`}>
+              <RotateCcw size={16} aria-hidden /> Clear
+            </button>
+            <button type="submit" disabled={status === "loading"} className={`${BTN_BASE} ${BTN.brand}`}>
+              {status === "loading" ? <><Loader2 size={18} className="animate-spin" aria-hidden /> Checking…</> : <>Check inclusion</>}
+            </button>
+          </div>
+        </form>
+      </Card>
+
+      <div id="result" className="scroll-mt-20">
+        {status === "loading" && <ResultSkeleton />}
+        {status === "done" && result && <ResultCard result={result} />}
+        {status === "error" && (
+          <Card>
+            <div className="flex gap-3" role="alert">
+              <AlertCircle className="mt-0.5 shrink-0 text-danger" size={20} aria-hidden />
+              <div>
+                <p className="font-semibold">No result yet</p>
+                <p className="mt-1 text-[15px] text-muted">{serverError}</p>
+                <button type="button" onClick={() => void submit()} className={`${BTN_BASE} ${BTN.secondary} mt-4`}>Try again</button>
+              </div>
+            </div>
+          </Card>
+        )}
+        {status === "idle" && (
+          <Card className="flex flex-col items-center py-12 text-center">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand">
+              <UserRoundSearch size={22} aria-hidden />
+            </span>
+            <p className="mt-4 font-semibold">Your result appears here</p>
+            <p className="mt-1 max-w-xs text-[15px] text-muted">
+              Fill in the profile, or try the example: a young woman in Nigeria with no phone.
+            </p>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}

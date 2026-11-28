@@ -1,0 +1,11 @@
+country_code,country_name,region,income_group,account_ownership_pct,digital_payments_pct,formal_saving_pct,formal_borrowing_pct,gender_gap_pts,rich_poor_gap_pts,branches_per_100k,atms_per_100k,mm_agents_per_100k,mm_accounts_per_1000,green_ind_1,green_ind_2,inclusion_pillar,access_pillar,green_pillar,readiness_score,group,notes
+NGA,Nigeria,Sub-Saharan Africa,Lower middle income,50,40,30,8,10,20,4,15,300,400,18,0.1,35,30,25,30,Lagging,MOCK placeholder values - replace with country_master.csv
+KEN,Kenya,Sub-Saharan Africa,Lower middle income,80,75,35,12,6,15,5,8,900,1500,75,0.2,62,70,70,67,Leaders,MOCK placeholder values
+GHA,Ghana,Sub-Saharan Africa,Lower middle income,70,60,32,10,8,18,6,10,800,1200,40,0.1,55,60,40,52,Inclusive but not green,MOCK placeholder values
+ZAF,South Africa,Sub-Saharan Africa,Upper middle income,85,70,30,15,2,10,9,60,50,100,10,1.2,65,50,35,50,Inclusive but not green,MOCK placeholder values
+EGY,Egypt,Middle East & North Africa,Lower middle income,40,30,10,7,12,25,5,20,100,80,12,0.5,25,35,30,30,Lagging,MOCK placeholder values
+IND,India,South Asia,Lower middle income,80,45,20,10,3,8,14,20,150,50,22,0.3,55,45,45,48,Leaders,MOCK placeholder values
+BRA,Brazil,Latin America & Caribbean,Upper middle income,85,80,30,30,2,12,15,95,30,20,48,0.4,75,60,65,67,Leaders,MOCK placeholder values
+DEU,Germany,Europe & Central Asia,High income,99,95,60,20,0,2,10,100,,,20,1.8,90,55,60,68,Leaders,MOCK placeholder values
+BGD,Bangladesh,South Asia,Lower middle income,45,35,12,10,15,20,8,6,400,600,38,0.1,28,40,52,40,Green but excluding,MOCK placeholder values
+PAK,Pakistan,South Asia,Lower middle income,25,20,5,3,25,20,8,8,200,300,,,15,30,,,Insufficient data,MOCK placeholder values - green pillar missing

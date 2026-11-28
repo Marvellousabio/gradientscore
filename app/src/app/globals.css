@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* Gradient Score design tokens (plan §5). Use these, never raw hex in components. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #f4f5f4;
+  --color-surface: #ffffff;
+  --color-ink: #111412;
+  --color-ink-2: #3f4642;
+  --color-muted: #5f6762;
+  --color-line: #e3e6e4;
+  --color-line-strong: #cfd4d1;
+
+  --color-brand: #0e7a4f;
+  --color-brand-hover: #0b6641;
+  --color-brand-soft: #e3f2ea;
+  --color-brand-ink: #075235;
+
+  --color-danger: #b4413c;
+  --color-danger-soft: #f8e7e6;
+  --color-warn: #a14a07;
+  --color-warn-soft: #fbefdf;
+  --color-info: #2563eb;
+  --color-info-soft: #e6eefd;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--color-canvas); color: var(--color-ink); }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes pulse-soft { 50% { opacity: 0.55; } }
+.skeleton { background: var(--color-line); border-radius: var(--radius-sm); animation: pulse-soft 1.4s ease-in-out infinite; }

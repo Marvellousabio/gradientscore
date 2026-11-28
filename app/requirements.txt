@@ -1,0 +1,1 @@
+# Python deps for api/py/predict.py — mirror model/requirements.txt when it lands
