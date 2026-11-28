@@ -7,10 +7,20 @@ GET   warm-up ping              -> 200 {"ok": true}
 Local dev: `npm run model` serves this on http://localhost:8000, and
 PREDICT_URL=http://localhost:8000 in .env.local points the Next.js route at it.
 """
+import ctypes
 import importlib.util
 import json
 import os
+import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
+
+# Vercel's Python runtime has no libgomp (GNU OpenMP), which LightGBM's compiled library needs.
+# We ship a copy (conda-forge libgomp 12.2.0, GCC Runtime Library Exception) and load it
+# globally first, so LightGBM finds "libgomp.so.1" already in memory. Linux only.
+if sys.platform.startswith("linux"):
+    _gomp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_lib", "libgomp.so.1")
+    if os.path.exists(_gomp):
+        ctypes.CDLL(_gomp, mode=ctypes.RTLD_GLOBAL)
 
 # Load Yusuf's _model/predict.py by path under a unique name. A plain `from predict import predict`
 # breaks on Vercel: this handler file is itself imported as module "predict", so Python would
