@@ -20,8 +20,9 @@ Files this script needs in the same folder:
     model.joblib          the trained LightGBM model
     feature_config.json   feature list, country codes and names, allowed input values
 
-Optional: Sharon's country_master.csv. The script looks for it in this folder, then in
-../data/processed/, or at the path in the COUNTRY_MASTER_PATH environment variable.
+Optional: Sharon's country_master.csv. The script looks for it at the path in the
+COUNTRY_MASTER_PATH environment variable, then in this folder, then in ../data/processed/,
+then in the repo root (../).
 If it is found, readiness_score and group are filled in. If not, they are returned as null.
 """
 
@@ -61,11 +62,18 @@ def _load_country_master():
         os.environ.get("COUNTRY_MASTER_PATH"),
         os.path.join(HERE, "country_master.csv"),
         os.path.join(HERE, "..", "data", "processed", "country_master.csv"),
+        os.path.join(HERE, "..", "country_master.csv"),          # repo root
     ]
     for path in candidates:
         if path and os.path.exists(path):
             cm = pd.read_csv(path)
-            return {str(r["country_code"]): r for _, r in cm.iterrows()}
+            needed = {"country_code", "readiness_score", "group"}
+            if not needed.issubset(cm.columns):
+                print(f"[predict.py] {path} is missing column(s): {sorted(needed - set(cm.columns))}. "
+                      "Country scores will be left empty.")
+                return None
+            cm["country_code"] = cm["country_code"].astype(str).str.strip().str.upper()
+            return {r["country_code"]: r for _, r in cm.iterrows()}
     return None
 
 
