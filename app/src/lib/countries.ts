@@ -6,6 +6,8 @@ export type Country = {
   country_name: string;
   region: string;
   income_group: string;
+  adult_population: number | null;
+  mobile_money_pct: number | null;
   account_ownership_pct: number | null;
   digital_payments_pct: number | null;
   formal_saving_pct: number | null;
@@ -27,6 +29,16 @@ export type Country = {
 };
 
 export const DATA_IS_MOCK: boolean = data.is_mock;
+/** "computed" = index built in scripts/build-data.mjs from Sharon's indicators (plan §5.2); "file" = Sharon's own scores. */
+export const INDEX_SOURCE: string = data.index_source;
+export const HEADLINES = data.headlines as {
+  unbanked_adults: number;
+  unbanked_share_pct: number | null;
+  economies: number;
+  gender_gap_pts: number;
+  leaders: number;
+  scored: number;
+};
 export const COUNTRIES = data.countries as Country[];
 
 /** Ranked by readiness score; countries without a score go last, alphabetically. */

@@ -89,20 +89,28 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [result, setResult] = useState<Prediction | null>(null);
   const [serverError, setServerError] = useState("");
+  // The profile behind the current result, so changing the comparison country re-runs exactly that person.
+  const [submitted, setSubmitted] = useState<FormState | null>(null);
+  const [comparing, setComparing] = useState(false);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
-  async function submit(f: FormState = form) {
-    const e = validate(f);
-    setErrors(e);
-    if (Object.keys(e).length) {
-      document.getElementById(Object.keys(e)[0])?.focus();
-      return;
+  async function submit(f: FormState = form, compareCountry?: string) {
+    const quiet = compareCountry !== undefined; // comparison change: keep the current result on screen
+    if (!quiet) {
+      const e = validate(f);
+      setErrors(e);
+      if (Object.keys(e).length) {
+        document.getElementById(Object.keys(e)[0])?.focus();
+        return;
+      }
+      setStatus("loading");
+    } else {
+      setComparing(true);
     }
-    setStatus("loading");
     setServerError("");
     try {
       const res = await fetch("/api/predict", {
@@ -118,6 +126,7 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
           has_mobile_phone: f.has_mobile_phone,
           uses_internet: f.uses_internet,
           ...(HAS_URBAN_FIELD && f.urban !== null ? { urban: f.urban } : {}),
+          ...(compareCountry ? { compare_country: compareCountry } : {}),
         }),
         signal: AbortSignal.timeout(35000),
       });
@@ -129,7 +138,9 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
       const parsed = PredictionSchema.safeParse(data);
       if (!parsed.success) throw new Error("We got an unexpected answer. Please try again.");
       setResult(parsed.data);
+      setSubmitted(f);
       setStatus("done");
+      if (quiet) return;
       if (window.innerWidth < 1024) requestAnimationFrame(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (err) {
       setServerError(
@@ -138,6 +149,8 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
           : "We couldn't reach the model. Check your connection and try again.",
       );
       setStatus("error");
+    } finally {
+      setComparing(false);
     }
   }
 
@@ -234,7 +247,15 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
 
       <div id="result" className="scroll-mt-20">
         {status === "loading" && <ResultSkeleton />}
-        {status === "done" && result && <ResultCard result={result} hasCountryPage={countryPages.includes(result.country.code)} />}
+        {status === "done" && result && (
+          <ResultCard
+            result={result}
+            hasCountryPage={countryPages.includes(result.country.code)}
+            countries={countries}
+            comparing={comparing}
+            onCompare={(code) => submitted && void submit(submitted, code)}
+          />
+        )}
         {status === "error" && (
           <Card>
             <div className="flex gap-3" role="alert">

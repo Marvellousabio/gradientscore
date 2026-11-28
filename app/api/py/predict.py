@@ -34,6 +34,18 @@ class handler(BaseHTTPRequestHandler):
             profile = json.loads(self.rfile.read(length) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self._send(400, {"error": "We couldn't read that request."})
+        # Batch: {"profiles": [...]} -> {"results": [prediction | {"error": "..."}]}
+        # Used for "what would help most" and the country comparison, so they cost one call.
+        if isinstance(profile, dict) and isinstance(profile.get("profiles"), list):
+            results = []
+            for p in profile["profiles"][:12]:
+                try:
+                    results.append(predict(p))
+                except ValueError as e:
+                    results.append({"error": str(e)})
+                except Exception:
+                    results.append({"error": "The model couldn't make a prediction."})
+            return self._send(200, {"results": results})
         try:
             return self._send(200, predict(profile))
         except ValueError as e:  # plain-English message from the model

@@ -3,3 +3,4 @@
 /docs/
 /Team_Gradient_Build_Plan.pdf
 .venv/
+__pycache__/

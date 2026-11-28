@@ -76,7 +76,7 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
         <StatCard icon={Landmark} label="Adults with an account" value={fmt.pct(c.account_ownership_pct)} note="Bank or mobile money" />
         <StatCard icon={Users} tone="danger" label="Gender gap" value={fmt.pts(c.gender_gap_pts)} note="Men minus women with an account" />
         <StatCard icon={Scale} tone="warn" label="Rich–poor gap" value={fmt.pts(c.rich_poor_gap_pts)} note="Richest 60% minus poorest 40%" />
-        <StatCard icon={Smartphone} tone="info" label="Mobile money agents" value={fmt.num(c.mm_agents_per_100k)} note="Per 100,000 adults" />
+        <StatCard icon={Smartphone} tone="info" label="Mobile money account" value={fmt.pct(c.mobile_money_pct)} note="Adults with a mobile money account" />
       </div>
 
       <Card className="mt-6">

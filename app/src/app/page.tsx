@@ -1,15 +1,25 @@
 import Link from "next/link";
 import { ArrowRight, Globe2, UserRoundSearch, Users, Landmark, Leaf, Building2 } from "lucide-react";
 import { ButtonLink, Card, GroupBadge, IconTile, StatCard } from "@/components/ui";
-import { RANKED } from "@/lib/countries";
+import { HEADLINES, RANKED } from "@/lib/countries";
 import { fmt } from "@/lib/groups";
 import { WarmUp } from "@/components/WarmUp";
 
-// TODO(verify): Sharon sends the three headline numbers Sunday 11 AM. Never ship placeholders.
-const HEADLINES = [
-  { icon: Users, tone: "danger" as const, label: "Adults without an account", value: "TBC", note: "Global Findex 2025 · number from Sharon" },
-  { icon: Landmark, tone: "warn" as const, label: "Gender gap in account ownership", value: "TBC", note: "Global Findex 2025 · number from Sharon" },
-  { icon: Leaf, tone: "brand" as const, label: "Countries that are 'Leaders'", value: "TBC", note: "Readiness Index · number from Sharon" },
+// Computed in scripts/build-data.mjs from Sharon's country_master.csv (Global Findex 2025 country data).
+const billions = (n: number) => `${(n / 1e9).toFixed(2)} billion`;
+const HEADLINE_CARDS = [
+  {
+    icon: Users, tone: "danger" as const, label: "Adults without an account", value: billions(HEADLINES.unbanked_adults),
+    note: `${HEADLINES.unbanked_share_pct}% of adults across ${HEADLINES.economies} economies · Global Findex 2025`,
+  },
+  {
+    icon: Landmark, tone: "warn" as const, label: "Gender gap in account ownership", value: `${HEADLINES.gender_gap_pts} pts`,
+    note: "Men minus women, weighted by adult population · Global Findex 2025",
+  },
+  {
+    icon: Leaf, tone: "brand" as const, label: "Countries that lead on both", value: `${HEADLINES.leaders} of ${HEADLINES.scored}`,
+    note: "Above the median on inclusion and green finance · Readiness Index",
+  },
 ];
 
 export default function Home() {
@@ -37,7 +47,7 @@ export default function Home() {
       </section>
 
       <div className="mt-6 grid gap-4 md:grid-cols-3">
-        {HEADLINES.map((h) => <StatCard key={h.label} {...h} />)}
+        {HEADLINE_CARDS.map((h) => <StatCard key={h.label} {...h} />)}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

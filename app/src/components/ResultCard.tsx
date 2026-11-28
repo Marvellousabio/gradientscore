@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, ArrowRight, ShieldCheck, Info } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ArrowRight, ShieldCheck, Info, Lightbulb, Globe2, Loader2 } from "lucide-react";
 import type { Prediction } from "@/lib/contract";
 import { fmt } from "@/lib/groups";
 import { Gauge } from "./Gauge";
@@ -24,7 +24,108 @@ function strengthLabel(s: number) {
   return "Slight";
 }
 
-export function ResultCard({ result, hasCountryPage }: { result: Prediction; hasCountryPage: boolean }) {
+const pctOf = (p: number) => Math.round(p * 100);
+
+function WhatHelps({ result }: { result: Prediction }) {
+  const levers = (result.levers ?? []).slice(0, 3);
+  return (
+    <Card>
+      <div className="flex items-center gap-2">
+        <Lightbulb size={18} className="text-brand" aria-hidden />
+        <h2 className="text-base font-semibold">What would help most</h2>
+      </div>
+      <p className="mt-1 text-[13px] text-muted">The same person, with one thing changed.</p>
+      {levers.length === 0 ? (
+        <p className="mt-4 rounded-md bg-canvas px-3 py-3 text-[15px] text-ink-2">
+          This profile already has the main levers in place: a phone, internet use, work and education.
+        </p>
+      ) : (
+        <ul className="mt-4 flex flex-col gap-3">
+          {levers.map((l, i) => {
+            const before = pctOf(result.inclusion_probability);
+            const after = pctOf(l.probability);
+            return (
+              <li key={l.key}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[15px]">
+                    {i === 0 && <span className="mr-1.5 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">Biggest gain</span>}
+                    If they {l.label.charAt(0).toLowerCase() + l.label.slice(1)}
+                  </span>
+                  <span className="tnum shrink-0 text-sm text-muted">
+                    {before}% → <span className="font-semibold text-ink">{after}%</span>
+                  </span>
+                </div>
+                <div className="relative mt-1.5 h-2 rounded-full bg-canvas" aria-hidden>
+                  <div className="absolute inset-y-0 left-0 rounded-full bg-brand-soft" style={{ width: `${after}%` }} />
+                  <div className="absolute inset-y-0 left-0 rounded-full bg-line-strong" style={{ width: `${before}%` }} />
+                  <div className="absolute inset-y-0 rounded-r-full bg-brand" style={{ left: `${before}%`, width: `${Math.max(1, after - before)}%` }} />
+                </div>
+                <p className="tnum mt-1 text-xs font-medium text-brand-ink">+{after - before} points</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+function Compare({ result, countries, comparing, onCompare }: {
+  result: Prediction; countries: { code: string; name: string }[]; comparing: boolean; onCompare: (code: string) => void;
+}) {
+  const cmp = result.comparison;
+  if (!cmp) return null;
+  const rows = [
+    { name: result.country.name, p: result.inclusion_probability, here: true },
+    { name: cmp.name, p: cmp.probability, here: false },
+  ];
+  const diff = pctOf(cmp.probability) - pctOf(result.inclusion_probability);
+  return (
+    <Card>
+      <div className="flex items-center gap-2">
+        <Globe2 size={18} className="text-brand" aria-hidden />
+        <h2 className="text-base font-semibold">Same person, different country</h2>
+      </div>
+      <label className="mt-3 block">
+        <span className="sr-only">Compare with</span>
+        <select
+          value={cmp.code}
+          onChange={(e) => onCompare(e.target.value)}
+          disabled={comparing}
+          className="h-11 w-full rounded-sm border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-brand disabled:opacity-60"
+        >
+          {countries.filter((c) => c.code !== result.country.code).map((c) => (
+            <option key={c.code} value={c.code}>Compare with {c.name}</option>
+          ))}
+        </select>
+      </label>
+      <div className={`mt-4 flex flex-col gap-3 transition-opacity ${comparing ? "opacity-50" : ""}`} aria-busy={comparing}>
+        {rows.map((r) => (
+          <div key={r.name}>
+            <div className="flex justify-between text-sm">
+              <span className={r.here ? "font-semibold" : ""}>{r.name}</span>
+              <span className="tnum font-semibold">{pctOf(r.p)}%</span>
+            </div>
+            <div className="mt-1.5 h-2.5 rounded-full bg-canvas">
+              <div className={`h-2.5 rounded-full ${r.here ? "bg-ink" : "bg-brand"}`} style={{ width: `${Math.max(2, pctOf(r.p))}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 flex items-center gap-2 text-[13px] text-muted">
+        {comparing && <Loader2 size={14} className="animate-spin" aria-hidden />}
+        {Math.abs(diff) < 2
+          ? `About the same chance in ${cmp.name}.`
+          : `In ${cmp.name}, this person is ${Math.abs(diff)} points ${diff > 0 ? "more" : "less"} likely to have an account. Country context matters as much as personal traits.`}
+      </p>
+    </Card>
+  );
+}
+
+export function ResultCard({ result, hasCountryPage, countries, comparing, onCompare }: {
+  result: Prediction; hasCountryPage: boolean; countries: { code: string; name: string }[];
+  comparing: boolean; onCompare: (code: string) => void;
+}) {
   const pct = Math.round(result.inclusion_probability * 100);
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
@@ -66,6 +167,9 @@ export function ResultCard({ result, hasCountryPage }: { result: Prediction; has
           </p>
         )}
       </Card>
+
+      <WhatHelps result={result} />
+      <Compare result={result} countries={countries} comparing={comparing} onCompare={onCompare} />
 
       <Card>
         <div className="flex items-start justify-between gap-3">

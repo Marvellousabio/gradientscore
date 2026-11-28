@@ -61,8 +61,8 @@ export default function AboutPage() {
           <h2 className="text-base font-semibold">The Readiness Index</h2>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
             <p><span className="font-medium text-ink">Inclusion:</span> account ownership, digital payments, formal saving, formal borrowing (Global Findex).</p>
-            <p><span className="font-medium text-ink">Access:</span> bank branches, ATMs and mobile money agents per 100,000 adults, and mobile money accounts (IMF FAS).</p>
-            <p><span className="font-medium text-ink">Green finance:</span> green finance indicators from IMF climate data, or renewable energy share (World Bank) where those are missing.</p>
+            <p><span className="font-medium text-ink">Access:</span> bank branches, ATMs and mobile money agents per 100,000 adults, and mobile money accounts per 1,000 adults (IMF Financial Access Survey, latest year).</p>
+            <p><span className="font-medium text-ink">Green finance:</span> green bond issuance per adult (2020–24), environmental taxes as a share of GDP, and public investment in renewable energy as a share of GDP (IMF climate-related indicators).</p>
             <p>Each indicator is scaled 0–100 across countries. Pillars are averaged equally. Countries missing a whole pillar are marked &ldquo;Insufficient data&rdquo; rather than guessed. Groups are split at the median inclusion and green scores.</p>
           </div>
         </Card>

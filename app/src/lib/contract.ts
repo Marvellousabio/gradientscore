@@ -19,7 +19,7 @@ export const QUINTILES = [
 export const HAS_URBAN_FIELD = true;
 
 export const ProfileSchema = z.object({
-  country_code: z.string().regex(/^[A-Z]{3}$/, "Choose a country"),
+  country_code: z.string({ message: "Choose a country" }).regex(/^[A-Z]{3}$/, "Choose a country"),
   age: z.coerce
     .number({ message: "Enter an age" })
     .int("Age must be a whole number")
@@ -34,6 +34,11 @@ export const ProfileSchema = z.object({
   urban: z.boolean().nullable().optional(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
+
+/** What the browser sends: the profile plus an optional country to compare against. */
+export const RequestSchema = ProfileSchema.extend({
+  compare_country: z.string().regex(/^[A-Z]{3}$/).optional(),
+});
 
 export const GROUPS = [
   "Leaders",
@@ -57,14 +62,23 @@ export const PredictionSchema = z.object({
     group: z.enum(GROUPS),
   }),
   model_version: z.string(),
-  // App-only: where the answer came from. Not part of Yusuf's output.
+  // App-only fields below. Not part of Yusuf's output.
   source: z.enum(["model", "cached", "mock"]).optional(),
+  /** "What would help most": the same person with one changeable factor improved. */
+  levers: z
+    .array(z.object({ key: z.string(), label: z.string(), probability: z.number(), gain: z.number() }))
+    .optional(),
+  /** "Same person, different country". */
+  comparison: z
+    .object({ code: z.string(), name: z.string(), probability: z.number(), band: z.enum(["Low", "Medium", "High"]) })
+    .nullable()
+    .optional(),
 });
 export type Prediction = z.infer<typeof PredictionSchema>;
 
 /** What predict.py returns. Its country block can have a null group before Sharon's file lands,
  *  so we validate it loosely and rebuild the country box from country_master in the API route. */
-export const ModelOutputSchema = PredictionSchema.omit({ country: true, source: true }).extend({
+export const ModelOutputSchema = PredictionSchema.omit({ country: true, source: true, levers: true, comparison: true }).extend({
   country: z.unknown().optional(),
 });
 
