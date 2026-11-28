@@ -85,11 +85,15 @@ def _country_block(code):
     if _COUNTRY_INFO is None:
         return block                                   # Sharon's file not available yet
     row = _COUNTRY_INFO.get(code)
-    if row is None or pd.isna(row.get("readiness_score")):
+    if row is None:
         block["group"] = "Insufficient data"
         return block
-    block["readiness_score"] = round(float(row["readiness_score"]), 1)
-    block["group"] = str(row["group"]) if not pd.isna(row.get("group")) else "Insufficient data"
+    # Use Sharon's group label exactly as written, e.g. "Leaders" or "Not scored (high-income)"
+    group = row.get("group")
+    block["group"] = str(group).strip() if not pd.isna(group) else "Insufficient data"
+    score = row.get("readiness_score")
+    if not pd.isna(score):
+        block["readiness_score"] = round(float(score), 1)
     return block
 
 
