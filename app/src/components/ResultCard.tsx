@@ -167,7 +167,7 @@ export function ResultCard({ result, hasCountryPage, countries, comparing, onCom
             <Info size={15} aria-hidden />
             {result.source === "cached"
               ? "Cached result: the live model was slow, so this comes from our precomputed table."
-              : "Preview result: the trained model is not connected yet."}
+              : "Estimated result: the live model was unavailable."}
           </p>
         )}
       </Card>

@@ -14,8 +14,10 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const candidates = [
+  path.join(root, "..", "analysis", "country_master.csv"), // Sharon's finished index
   path.join(root, "..", "data", "processed", "country_master.csv"),
   path.join(root, "..", "country_master.csv"),
+  path.join(root, "data", "country_master.csv"), // committed copy, used on Vercel
   path.join(root, "..", "data", "processed", "country_master_sample.csv"),
   path.join(root, "mock", "country_master_sample.csv"),
 ];
@@ -53,7 +55,7 @@ const num = (v) => {
   return Number.isFinite(n) ? n : null;
 };
 const has = (c) => cols.includes(c);
-const GROUPS = new Set(["Leaders", "Inclusive but not green", "Green but excluding", "Lagging", "Insufficient data"]);
+const GROUPS = new Set(["Leaders", "Inclusive but not green", "Green but excluding", "Lagging", "Insufficient data", "Not scored (high-income)"]);
 
 let countries;
 let indexSource;
@@ -84,7 +86,8 @@ if (has("readiness_score") && has("group")) {
     access_pillar: num(r.access_pillar),
     green_pillar: num(r.green_pillar),
     readiness_score: num(r.readiness_score),
-    group: GROUPS.has(r.group) && num(r.readiness_score) !== null ? r.group : "Insufficient data",
+    // Keep Sharon's group. A missing score is only valid for "Not scored" / "Insufficient data".
+    group: !GROUPS.has(r.group) ? "Insufficient data" : num(r.readiness_score) === null && r.group !== "Not scored (high-income)" ? "Insufficient data" : r.group,
     notes: r.notes ?? "",
   }));
 } else {

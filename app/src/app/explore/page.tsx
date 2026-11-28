@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Card, MockNotice, PageHeader } from "@/components/ui";
+import { Card, PageHeader } from "@/components/ui";
 import { CountryTable } from "@/components/CountryTable";
 import { GroupLegend, GroupScatter, type Point } from "@/components/GroupScatter";
-import { DATA_IS_MOCK, MEDIANS, RANKED, rankOf } from "@/lib/countries";
+import { MEDIANS, RANKED, rankOf } from "@/lib/countries";
 import { unbankedAdults } from "@/lib/insights";
 
 export const metadata: Metadata = { title: "Country explorer" };
@@ -21,7 +21,6 @@ export default function ExplorePage() {
         title="Country explorer"
         subtitle="The Sustainable Finance Readiness Index scores each country from 0 to 100 on three equal pillars: inclusion, access infrastructure and green finance."
       />
-      {DATA_IS_MOCK && <MockNotice>Preview: these are placeholder numbers, not real results. Final data lands Saturday 6 PM.</MockNotice>}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card className="min-w-0">

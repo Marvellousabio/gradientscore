@@ -46,6 +46,7 @@ export const GROUPS = [
   "Green but excluding",
   "Lagging",
   "Insufficient data",
+  "Not scored (high-income)",
 ] as const;
 export type Group = (typeof GROUPS)[number];
 

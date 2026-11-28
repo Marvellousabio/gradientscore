@@ -36,6 +36,7 @@ const OPPORTUNITY: Record<Group, string> = {
   "Green but excluding": "Green finance exists but many people are shut out. The opportunity is inclusion first: low-cost accounts and mobile money.",
   Lagging: "Biggest gap on both fronts. Start with basic access (mobile money, agents, simple accounts), then add green products.",
   "Insufficient data": "Not enough data for a full picture. Treat any market decision here with care.",
+  "Not scored (high-income)": "Mature, mostly banked market, outside the index's focus. The inclusion opportunity is in the smaller groups still left out.",
 };
 
 export type Insight = { headline: string; points: string[]; opportunity: string };

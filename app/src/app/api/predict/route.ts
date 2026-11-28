@@ -127,7 +127,7 @@ export async function POST(req: Request) {
       code: profile.country_code,
       name: c?.country_name ?? MODEL_COUNTRY_NAMES[profile.country_code],
       readiness_score: c?.readiness_score ?? null,
-      group: c && c.readiness_score !== null ? c.group : "Insufficient data",
+      group: c && (c.readiness_score !== null || c.group === "Not scored (high-income)") ? c.group : "Insufficient data",
     },
   };
 

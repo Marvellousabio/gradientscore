@@ -29,3 +29,13 @@ fs.writeFileSync(
   JSON.stringify({ model_version: cfg.model_version, countries }, null, 2),
 );
 console.log(`sync-model: copied model ${cfg.model_version}, ${countries.length} countries`);
+
+// Sharon's country file: Vercel only sees app/, so keep a copy at app/data/country_master.csv.
+for (const p of [path.join(root, "..", "analysis", "country_master.csv"), path.join(root, "..", "data", "processed", "country_master.csv"), path.join(root, "..", "country_master.csv")]) {
+  if (fs.existsSync(p)) {
+    fs.mkdirSync(path.join(root, "data"), { recursive: true });
+    fs.copyFileSync(p, path.join(root, "data", "country_master.csv"));
+    console.log(`sync-model: copied ${path.relative(path.join(root, ".."), p)} -> app/data/country_master.csv`);
+    break;
+  }
+}

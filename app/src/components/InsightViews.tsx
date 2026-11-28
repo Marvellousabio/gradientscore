@@ -228,7 +228,7 @@ export function GenderView({ d }: { d: ReturnType<typeof genderData> }) {
 }
 
 export function LeadersView({ d, points, medians }: { d: ReturnType<typeof leadersData>; points: Point[]; medians: { inclusion: number; green: number } }) {
-  const shown = GROUPS.filter((g) => g !== "Insufficient data");
+  const shown = GROUPS.filter((g) => g !== "Insufficient data" && g !== "Not scored (high-income)");
   return (
     <>
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -247,7 +247,7 @@ export function LeadersView({ d, points, medians }: { d: ReturnType<typeof leade
             id: "groups", label: "The four groups",
             content: (
               <div className="grid gap-4 md:grid-cols-2">
-                {[...shown, "Insufficient data" as Group].map((g, gi) => (
+                {[...shown, "Not scored (high-income)" as Group, "Insufficient data" as Group].map((g, gi) => (
                   <section key={g} id={`group-${g.toLowerCase().replace(/\s+/g, "-")}`} className="enter scroll-mt-24 rounded-md border border-line p-4" style={st(gi)}>
                     <h3 className="flex items-center gap-2 font-semibold"><span className="h-2.5 w-2.5 rounded-full" style={{ background: GROUP_STYLE[g].color }} aria-hidden />{g} <span className="text-sm font-normal text-muted">({d.members[g].length})</span></h3>
                     <p className="mt-1 text-[13px] text-muted">{GROUP_STYLE[g].blurb}</p>

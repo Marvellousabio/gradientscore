@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Landmark, Smartphone, Users, Scale, UserRoundSearch, Sparkles, Target } from "lucide-react";
 import { insightFor } from "@/lib/insights";
-import { ButtonLink, Card, GroupBadge, MockNotice, StatCard } from "@/components/ui";
+import { ButtonLink, Card, GroupBadge, StatCard } from "@/components/ui";
 import { PillarBars } from "@/components/PillarBars";
 import { GroupScatter, type Point } from "@/components/GroupScatter";
-import { COUNTRIES, DATA_IS_MOCK, MEDIANS, SCORED_COUNT, getCountry, rankOf, regionAverage } from "@/lib/countries";
+import { COUNTRIES, MEDIANS, SCORED_COUNT, getCountry, rankOf, regionAverage } from "@/lib/countries";
 import { GROUP_STYLE, fmt } from "@/lib/groups";
 
 // All countries are pre-built, so waiting on params is near-instant. Opt out of the dev-only
@@ -49,7 +49,6 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
         </div>
         <ButtonLink href={`/check?country=${c.country_code}`} icon={UserRoundSearch}>Check a profile here</ButtonLink>
       </div>
-      {DATA_IS_MOCK && <MockNotice>Preview: placeholder numbers, not real results.</MockNotice>}
 
       <section className="enter mb-6 overflow-hidden rounded-lg border border-line bg-surface">
         <div className="grid gap-0 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -80,7 +79,7 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
             {fmt.score(c.readiness_score)}
             {c.readiness_score !== null && <span className="text-lg font-medium text-muted"> / 100</span>}
           </p>
-          <p className="tnum mt-2 text-sm text-muted">{rank ? `Ranked ${rank} of ${SCORED_COUNT}` : "Not ranked: a whole pillar is missing"}</p>
+          <p className="tnum mt-2 text-sm text-muted">{rank ? `Ranked ${rank} of ${SCORED_COUNT}` : c.group === "Not scored (high-income)" ? "Not scored: high-income country" : "Not ranked: a whole pillar is missing"}</p>
           <p className="mt-5 rounded-md p-3 text-[13px] leading-relaxed" style={{ background: GROUP_STYLE[c.group].soft, color: GROUP_STYLE[c.group].color }}>
             {GROUP_STYLE[c.group].blurb}
           </p>

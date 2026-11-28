@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProfileForm } from "@/components/ProfileForm";
-import { Card, MockNotice, PageHeader } from "@/components/ui";
-import { COUNTRIES, DATA_IS_MOCK } from "@/lib/countries";
+import { Card, PageHeader } from "@/components/ui";
+import { COUNTRIES } from "@/lib/countries";
 import { MODEL_COUNTRIES } from "@/lib/modelCountries";
 
 export const metadata: Metadata = { title: "Check a profile" };
@@ -24,7 +24,6 @@ export default function CheckPage({ searchParams }: PageProps<"/check">) {
         title="Check a profile"
         subtitle="Describe a type of person. We estimate how likely they are to have a bank or mobile money account, and explain the top three reasons."
       />
-      {DATA_IS_MOCK && <MockNotice>Predictions come from the trained model. Country readiness scores are sample data until Sharon&apos;s final file lands.</MockNotice>}
       <Suspense fallback={<Card><div className="skeleton h-96 w-full" /></Card>}>
         <FormWithCountry searchParams={searchParams} />
       </Suspense>
