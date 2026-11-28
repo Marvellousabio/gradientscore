@@ -1,0 +1,16 @@
+{
+  "inclusion_probability": 0.42,
+  "band": "Medium",
+  "top_factors": [
+    {"factor": "Does not use the internet", "effect": "lowers", "strength": 0.18},
+    {"factor": "Secondary education", "effect": "raises", "strength": 0.09},
+    {"factor": "Second-poorest income group", "effect": "lowers", "strength": 0.07}
+  ],
+  "country": {
+    "code": "NGA",
+    "name": "Nigeria",
+    "readiness_score": 48.2,
+    "group": "Inclusive but not green"
+  },
+  "model_version": "mock"
+}
