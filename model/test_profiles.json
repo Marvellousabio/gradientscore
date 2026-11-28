@@ -1,0 +1,206 @@
+[
+  {
+    "input": {
+      "country_code": "NGA",
+      "age": 24,
+      "gender": "female",
+      "education": "secondary",
+      "income_quintile": 2,
+      "employed": true,
+      "has_mobile_phone": true,
+      "uses_internet": false
+    },
+    "expected_output": {
+      "inclusion_probability": 0.533,
+      "band": "Medium",
+      "top_factors": [
+        {
+          "factor": "Does not use the internet",
+          "effect": "lowers",
+          "strength": 1.145
+        },
+        {
+          "factor": "In the workforce",
+          "effect": "raises",
+          "strength": 0.267
+        },
+        {
+          "factor": "Young adult (age 24)",
+          "effect": "lowers",
+          "strength": 0.214
+        }
+      ],
+      "country": {
+        "code": "NGA",
+        "name": "Nigeria",
+        "readiness_score": null,
+        "group": null
+      },
+      "model_version": "v1"
+    }
+  },
+  {
+    "input": {
+      "country_code": "NER",
+      "age": 19,
+      "gender": "female",
+      "education": "primary_or_less",
+      "income_quintile": 1,
+      "employed": false,
+      "has_mobile_phone": false,
+      "uses_internet": false,
+      "urban": false
+    },
+    "expected_output": {
+      "inclusion_probability": 0.078,
+      "band": "Low",
+      "top_factors": [
+        {
+          "factor": "Does not use the internet",
+          "effect": "lowers",
+          "strength": 0.761
+        },
+        {
+          "factor": "Does not own a mobile phone",
+          "effect": "lowers",
+          "strength": 0.577
+        },
+        {
+          "factor": "Primary education or less",
+          "effect": "lowers",
+          "strength": 0.511
+        }
+      ],
+      "country": {
+        "code": "NER",
+        "name": "Niger",
+        "readiness_score": null,
+        "group": null
+      },
+      "model_version": "v1"
+    }
+  },
+  {
+    "input": {
+      "country_code": "KEN",
+      "age": 35,
+      "gender": "male",
+      "education": "tertiary",
+      "income_quintile": 4,
+      "employed": true,
+      "has_mobile_phone": true,
+      "uses_internet": true,
+      "urban": true
+    },
+    "expected_output": {
+      "inclusion_probability": 0.993,
+      "band": "High",
+      "top_factors": [
+        {
+          "factor": "Tertiary education",
+          "effect": "raises",
+          "strength": 0.664
+        },
+        {
+          "factor": "In the workforce",
+          "effect": "raises",
+          "strength": 0.304
+        },
+        {
+          "factor": "Uses the internet",
+          "effect": "raises",
+          "strength": 0.289
+        }
+      ],
+      "country": {
+        "code": "KEN",
+        "name": "Kenya",
+        "readiness_score": null,
+        "group": null
+      },
+      "model_version": "v1"
+    }
+  },
+  {
+    "input": {
+      "country_code": "EGY",
+      "age": 40,
+      "gender": "female",
+      "education": "secondary",
+      "income_quintile": 3,
+      "employed": false,
+      "has_mobile_phone": true,
+      "uses_internet": true,
+      "urban": true
+    },
+    "expected_output": {
+      "inclusion_probability": 0.367,
+      "band": "Low",
+      "top_factors": [
+        {
+          "factor": "Not in the workforce",
+          "effect": "lowers",
+          "strength": 0.424
+        },
+        {
+          "factor": "Female",
+          "effect": "lowers",
+          "strength": 0.124
+        },
+        {
+          "factor": "Uses the internet",
+          "effect": "raises",
+          "strength": 0.123
+        }
+      ],
+      "country": {
+        "code": "EGY",
+        "name": "Egypt, Arab Rep.",
+        "readiness_score": null,
+        "group": null
+      },
+      "model_version": "v1"
+    }
+  },
+  {
+    "input": {
+      "country_code": "GBR",
+      "age": 70,
+      "gender": "male",
+      "education": "tertiary",
+      "income_quintile": 5,
+      "employed": false,
+      "has_mobile_phone": true,
+      "uses_internet": true,
+      "urban": true
+    },
+    "expected_output": {
+      "inclusion_probability": 0.998,
+      "band": "High",
+      "top_factors": [
+        {
+          "factor": "Tertiary education",
+          "effect": "raises",
+          "strength": 0.482
+        },
+        {
+          "factor": "Older adult (age 70)",
+          "effect": "raises",
+          "strength": 0.342
+        },
+        {
+          "factor": "Richest 20% income group",
+          "effect": "raises",
+          "strength": 0.3
+        }
+      ],
+      "country": {
+        "code": "GBR",
+        "name": "United Kingdom",
+        "readiness_score": null,
+        "group": null
+      },
+      "model_version": "v1"
+    }
+  }
+]
