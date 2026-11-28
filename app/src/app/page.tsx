@@ -1,26 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Globe2, UserRoundSearch, Users, Landmark, Leaf, Building2, Smartphone } from "lucide-react";
-import { ButtonLink, Card, GroupBadge, IconTile, StatCard } from "@/components/ui";
-import { HEADLINES, RANKED } from "@/lib/countries";
+import { ArrowRight, ArrowUpRight, Globe2, UserRoundSearch, Landmark, Building2, Smartphone } from "lucide-react";
+import { ButtonLink, Card, GroupBadge, IconTile } from "@/components/ui";
+import { RANKED } from "@/lib/countries";
 import { fmt } from "@/lib/groups";
 import { WarmUp } from "@/components/WarmUp";
 import { CountUp } from "@/components/CountUp";
+import { HeadlineExplorer } from "@/components/HeadlineExplorer";
+import { headlineData } from "@/lib/headlineData";
 
-// Computed in scripts/build-data.mjs from Sharon's country_master.csv (Global Findex 2025 country data).
-const HEADLINE_CARDS = [
-  {
-    icon: Users, tone: "danger" as const, label: "Adults without an account", value: <CountUp value={HEADLINES.unbanked_adults / 1e9} decimals={2} suffix=" billion" duration={1400} />,
-    note: `${HEADLINES.unbanked_share_pct}% of adults across ${HEADLINES.economies} economies · Global Findex 2025`,
-  },
-  {
-    icon: Landmark, tone: "warn" as const, label: "Gender gap in account ownership", value: <CountUp value={HEADLINES.gender_gap_pts} decimals={1} suffix=" pts" duration={1200} />,
-    note: "Men minus women, weighted by adult population · Global Findex 2025",
-  },
-  {
-    icon: Leaf, tone: "brand" as const, label: "Countries that lead on both", value: <><CountUp value={HEADLINES.leaders} duration={1200} /><span className="text-xl font-medium text-muted"> of {HEADLINES.scored}</span></>,
-    note: "Above the median on inclusion and green finance · Readiness Index",
-  },
-];
+// Headline cards are clickable: each opens a chart of where its number comes from.
+const HEADLINE_DATA = headlineData();
 
 export default function Home() {
   const top = RANKED.filter((c) => c.readiness_score !== null).slice(0, 5);
@@ -79,9 +68,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
-        {HEADLINE_CARDS.map((h, i) => <StatCard key={h.label} {...h} index={i + 2} />)}
-      </div>
+      <HeadlineExplorer data={HEADLINE_DATA} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card className="enter" style={{ "--i": 5 } as React.CSSProperties}>
