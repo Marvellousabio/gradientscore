@@ -7,9 +7,12 @@ import { mockPredict } from "@/lib/mockPredict";
 // The Python function can take a few seconds on a cold start (it loads pandas, scipy and shap).
 const TIMEOUT_MS = 25000;
 
-function modelUrl(): string | null {
+// Call the Python function through the same public address the visitor used.
+// Not VERCEL_URL: that per-deployment address sits behind Vercel's Deployment Protection
+// (a login page), so the call would fail.
+function modelUrl(req: Request): string | null {
   if (process.env.PREDICT_URL) return process.env.PREDICT_URL; // local: `npm run model`
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}/api/py/predict`;
+  if (process.env.VERCEL) return `${new URL(req.url).origin}/api/py/predict`;
   return null;
 }
 
@@ -26,8 +29,8 @@ function leverVariants(p: Profile): { key: string; label: string; profile: Profi
 
 type Batch = { kind: "ok"; results: unknown[] } | { kind: "bad_input"; message: string } | { kind: "unavailable" };
 
-async function callModel(profiles: Profile[]): Promise<Batch> {
-  const url = modelUrl();
+async function callModel(req: Request, profiles: Profile[]): Promise<Batch> {
+  const url = modelUrl(req);
   if (!url) return { kind: "unavailable" };
   try {
     const res = await fetch(url, {
@@ -76,7 +79,7 @@ export async function POST(req: Request) {
   const levers = leverVariants(profile);
   const batch: Profile[] = [profile, ...levers.map((l) => l.profile), { ...profile, country_code: compareCode }];
 
-  const reply = await callModel(batch);
+  const reply = await callModel(req, batch);
   let probs: (number | null)[];
   let base: Omit<Prediction, "country">;
 
