@@ -20,7 +20,7 @@ Each finding has a plain-language headline, what it means for Gradient Score, an
 - Only the Middle East & North Africa is lower (53%).
 - *Source: World Bank Global Findex 2025. Chart 1.*
 
-![Account ownership by region, 2024](../analysis/charts/chart_01_account_ownership_by_region.png)
+![Account ownership by region, 2024](../analysis/charts/chart_01_account_by_region.png)
 
 ### 2. Progress is real, but uneven, and Nigeria is speeding up now
 
@@ -125,4 +125,56 @@ Each finding has a plain-language headline, what it means for Gradient Score, an
 
 **Detail**
 - Sub-Saharan Africa's median **Access** score is **34**, against **51** for all developing countries scored.
-- Only **4 of 35** Sub-Saharan African countries we scored issued any green bonds between
+- Only **4 of 35** Sub-Saharan African countries we scored issued any green bonds between 2020 and 2024.
+- **Nigeria** collects environmental taxes worth about **0.03% of GDP**, against about 2% in Kenya, Ghana and South Africa. It raised about **$0.2 billion** in green bonds over five years (about $1.60 per adult).
+- *Source: Team Gradient Readiness Index (IMF Financial Access Survey, IMF Climate Change Indicators). Chart 6.*
+
+### 10. 27 developing countries are already "Leaders", 8 of them in Africa
+
+**What it means for Gradient Score:** inclusive and green finance can grow together, even in lower-income countries. These Leaders are models others can learn from, and they are easy to explore in the app's Country Explorer.
+
+**Detail**
+- Of 91 developing countries scored, **27 are Leaders** (above the median on both inclusion and green finance), 19 are Inclusive but not green, 19 are Green but excluding, and 26 are Lagging.
+- African Leaders: **Ghana, Kenya, South Africa, Senegal, Zambia, Mauritius, Eswatini and Lesotho**. India is also a Leader.
+- *Source: Team Gradient Readiness Index. Chart 6.*
+
+![Readiness groups of developing countries](../analysis/charts/chart_06_readiness_groups.png)
+
+---
+
+## Nigeria in focus
+
+Nigeria ranks **66th of 91** developing countries on the Readiness Index (**18th of 35** in Sub-Saharan Africa) and is **"Inclusive but not green"**. Its scores are **57.6** for Inclusion, **32.5** for Access and **30.8** for Green.
+
+Account ownership has grown fast, to 63%, with an 18-point jump since 2021. But the gains are uneven: women trail men by 22 points, young adults trail older adults by about 30, and only a third of adults use mobile money, far below Ghana and Kenya. Most Nigerians borrow, but only 9% do so formally. Green finance is almost absent, with environmental taxes near zero and few green bonds.
+
+**Why this matters:** Nigeria has a large, growing base of financially active adults that formal finance is not yet serving well, and almost no green finance. That is exactly the opportunity Gradient Score points to: **inclusive digital lending and savings for women, young people and small businesses, linked to green incentives**, for example credit for solar power or efficient equipment.
+
+---
+
+## Method and limitations
+
+**How the Readiness Index works**
+- Three pillars, each scored 0-100:
+  - **Inclusion:** account ownership, digital payments, formal saving, formal borrowing
+  - **Access:** ATMs and bank branches per 100,000 adults, mobile money accounts per 1,000 adults
+  - **Green:** green bonds per adult (2020-2024), environmental taxes (% of GDP), public investment in renewable energy (% of GDP, 2018-2022 average)
+- Each indicator is converted to a **percentile rank** among scored countries, so one extreme value cannot distort everyone else's score.
+- A pillar is the average of the indicators a country has. The **readiness score** is the equal average of the three pillars.
+- Countries missing a whole pillar are marked **"Insufficient data"** (Kosovo, West Bank and Gaza). We do not fill gaps with guesses or zeros.
+- Groups use the **median** Inclusion and Green scores as cut-offs.
+
+**Choices we made, and why**
+- **Only low- and middle-income economies are scored.** High-income economies lack most inclusion indicators in Findex 2024. In our test, including them would have placed 38 of them among the 55 Leaders and moved India from Leaders to Lagging. They appear in the data as "Not scored (high-income)".
+- **Percentile ranks instead of min-max scaling:** 66 countries have zero green bonds while a few have very large amounts. Min-max would have pushed almost every country to the bottom.
+- **Mobile money agents excluded** from the index, because Nigeria's reported figure is not comparable with other countries.
+
+**Limitations**
+- Data come from different years: Findex 2024, IMF access data mostly 2024-2025, environmental taxes mostly 2020-2022. Some countries have older IMF data (for example Venezuela 2015, Gabon 2013, Iran 2018). The `notes` column in `country_master.csv` records this for every country.
+- A **negative gap** means the usually disadvantaged group is ahead (for example, women slightly ahead of men).
+- Popular Nigerian fintech apps (such as OPay or PalmPay) may be reported by survey respondents as either "bank" or "mobile money" accounts, which may affect Nigeria's split between the two.
+- Percentile scores are **relative**: they show how a country compares with other developing countries, not an absolute level.
+
+---
+
+*Data sources: World Bank Global Findex Database 2025; IMF Financial Access Survey; IMF Climate Change Indicators (green bonds, environmental taxes); IMF data on public investment in renewable energy.*
