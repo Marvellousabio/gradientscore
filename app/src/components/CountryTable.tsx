@@ -29,7 +29,7 @@ export function CountryTable({ rows }: { rows: Row[] }) {
         <div role="tablist" aria-label="Filter by group" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
           {(["All", ...GROUPS] as const).map((g) => (
             <button key={g} role="tab" aria-selected={group === g} onClick={() => setGroup(g)}
-              className={`h-9 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition-colors ${group === g ? "bg-ink text-white" : "bg-canvas text-ink-2 hover:bg-line"}`}>
+              className={`press h-9 shrink-0 rounded-full px-3.5 text-[13px] font-medium ${group === g ? "bg-ink text-white" : "bg-canvas text-ink-2 hover:bg-line"}`}>
               {g}
             </button>
           ))}

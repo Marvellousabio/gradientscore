@@ -69,7 +69,7 @@ function Segmented<T extends string | boolean>({ name, label, value, options, on
         {options.map((o) => {
           const on = value === o.value;
           return (
-            <label key={String(o.value)} className={`flex h-10 cursor-pointer items-center justify-center rounded-[6px] text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${on ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+            <label key={String(o.value)} className={`press flex h-10 cursor-pointer items-center justify-center rounded-[6px] text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${on ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
               <input type="radio" name={name} className="sr-only" checked={on} onChange={() => onChange(o.value)} />
               {o.label}
             </label>
@@ -175,7 +175,7 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
         >
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-semibold">About the person</h2>
-            <button type="button" onClick={useExample} className="h-11 rounded-full px-3 text-sm font-medium text-brand-ink hover:bg-brand-soft">
+            <button type="button" onClick={useExample} className="press h-11 rounded-full px-3 text-sm font-medium text-brand-ink hover:bg-brand-soft">
               Try an example
             </button>
           </div>

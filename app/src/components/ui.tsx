@@ -3,8 +3,8 @@ import type { LucideIcon } from "lucide-react";
 import type { Group } from "@/lib/contract";
 import { GROUP_STYLE } from "@/lib/groups";
 
-export function Card({ className = "", children }: { className?: string; children: React.ReactNode }) {
-  return <section className={`rounded-lg border border-line bg-surface p-5 sm:p-6 ${className}`}>{children}</section>;
+export function Card({ className = "", style, children }: { className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  return <section className={`rounded-lg border border-line bg-surface p-5 sm:p-6 ${className}`} style={style}>{children}</section>;
 }
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
@@ -25,15 +25,15 @@ export const BTN = {
   secondary: "border border-line-strong bg-surface text-ink hover:bg-canvas",
 };
 export const BTN_BASE =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "press inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium disabled:cursor-not-allowed disabled:opacity-60";
 
 export function ButtonLink({ href, variant = "primary", icon: Icon, children }: {
   href: string; variant?: keyof typeof BTN; icon?: LucideIcon; children: React.ReactNode;
 }) {
   return (
-    <Link href={href} className={`${BTN_BASE} ${BTN[variant]}`}>
+    <Link href={href} className={`group ${BTN_BASE} ${BTN[variant]}`}>
       {children}
-      {Icon && <Icon size={18} strokeWidth={1.75} aria-hidden />}
+      {Icon && <Icon size={18} strokeWidth={1.75} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />}
     </Link>
   );
 }
@@ -67,11 +67,11 @@ export function IconTile({ icon: Icon, tone = "brand" }: { icon: LucideIcon; ton
   );
 }
 
-export function StatCard({ icon, tone, label, value, note }: {
-  icon: LucideIcon; tone?: Tone; label: string; value: string; note?: string;
+export function StatCard({ icon, tone, label, value, note, index = 0 }: {
+  icon: LucideIcon; tone?: Tone; label: string; value: React.ReactNode; note?: string; index?: number;
 }) {
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="lift enter flex flex-col gap-3" style={{ "--i": index } as React.CSSProperties}>
       <div className="flex items-center gap-3">
         <IconTile icon={icon} tone={tone} />
         <span className="text-sm font-medium text-ink-2">{label}</span>

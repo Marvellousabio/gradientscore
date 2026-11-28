@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               aria-current={active(href) ? "page" : undefined}
-              className={`flex h-11 items-center gap-3 rounded-full px-3 text-[15px] transition-colors ${
+              className={`press flex h-11 items-center gap-3 rounded-full px-3 text-[15px] ${
                 active(href) ? "bg-brand-soft font-semibold text-brand-ink" : "text-ink-2 hover:bg-canvas"
               }`}
             >
@@ -65,11 +65,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             key={href}
             href={href}
             aria-current={active(href) ? "page" : undefined}
-            className={`flex h-16 flex-col items-center justify-center gap-1 text-xs ${
+            className={`press flex h-16 flex-col items-center justify-center gap-1 text-xs ${
               active(href) ? "font-semibold text-brand-ink" : "text-muted"
             }`}
           >
-            <span className={`grid h-7 w-12 place-items-center rounded-full ${active(href) ? "bg-brand-soft" : ""}`}>
+            <span className={`grid h-7 w-12 place-items-center rounded-full transition-all duration-300 ${active(href) ? "scale-100 bg-brand-soft" : "scale-90"}`}>
               <Icon size={20} strokeWidth={1.75} aria-hidden />
             </span>
             {short}
