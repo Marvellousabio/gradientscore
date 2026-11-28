@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Users, Landmark, Leaf } from "lucide-react";
 import { PageHeader } from "@/components/ui";
-import { HEADLINES } from "@/lib/countries";
+import { HEADLINES, OFFICIAL } from "@/lib/countries";
 import { TOPIC_META, type Topic } from "@/lib/insightPages";
 
 export const metadata: Metadata = { title: "Insights" };
 
 const CARDS: { topic: Topic; icon: typeof Users; tone: string; stat: string; tabs: string[] }[] = [
   { topic: "unbanked", icon: Users, tone: "bg-danger-soft text-danger", stat: `${(HEADLINES.unbanked_adults / 1e9).toFixed(2)} billion adults`, tabs: ["Top countries", "By region", "By income group", "All countries"] },
-  { topic: "gender-gap", icon: Landmark, tone: "bg-warn-soft text-warn", stat: `${HEADLINES.gender_gap_pts} point global gap`, tabs: ["By region", "Widest gaps", "Where women lead", "All countries"] },
+  { topic: "gender-gap", icon: Landmark, tone: "bg-warn-soft text-warn", stat: `${OFFICIAL.genderGapPts}-point global gap (${OFFICIAL.nigeriaGenderGapPts} in Nigeria)`, tabs: ["By region", "Widest gaps", "Where women lead", "All countries"] },
   { topic: "leaders", icon: Leaf, tone: "bg-brand-soft text-brand", stat: `${HEADLINES.leaders} of ${HEADLINES.scored} countries lead`, tabs: ["The four groups", "Map of groups", "By region"] },
 ];
 

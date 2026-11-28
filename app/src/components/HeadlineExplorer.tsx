@@ -118,8 +118,8 @@ export function HeadlineExplorer({ data }: { data: HeadlineData }) {
     },
     {
       k: "gender", icon: Landmark, tone: "bg-warn-soft text-warn", label: "Gender gap in account ownership",
-      value: <CountUp value={data.gender.weighted} decimals={1} suffix=" pts" duration={1200} />,
-      note: "Men minus women, weighted by adult population · Global Findex 2025", cta: "See it by region",
+      value: <CountUp value={data.gender.weighted} suffix=" pts" duration={1200} />,
+      note: "More men than women have an account. In Nigeria the gap is 22 points · Global Findex 2025", cta: "See it by region",
     },
     {
       k: "leaders", icon: Leaf, tone: "bg-brand-soft text-brand", label: "Countries that lead on both",

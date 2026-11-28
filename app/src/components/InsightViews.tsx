@@ -191,7 +191,7 @@ export function GenderView({ d }: { d: ReturnType<typeof genderData> }) {
   return (
     <>
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="Global gap (population weighted)" value={<CountUp value={d.weighted} decimals={1} suffix=" pts" />} />
+        <Stat label="Global gap" value={<CountUp value={d.weighted} suffix=" pts" />} />
         <Stat label="Widest gap" value={`${d.widest[0].label}, ${Math.round(d.widest[0].value)} pts`} />
         <Stat label="Countries where women lead" value={<CountUp value={d.womenLead.length} />} />
       </div>

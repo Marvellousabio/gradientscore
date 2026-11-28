@@ -2,7 +2,7 @@
 import type { HeadlineData } from "@/components/HeadlineExplorer";
 import type { Point } from "@/components/GroupScatter";
 import { GROUPS } from "./contract";
-import { COUNTRIES, HEADLINES, MEDIANS } from "./countries";
+import { COUNTRIES, HEADLINES, MEDIANS, OFFICIAL } from "./countries";
 import { unbankedAdults } from "./insights";
 
 function byRegion(pick: (c: (typeof COUNTRIES)[number]) => { value: number; weight: number } | null, mode: "sum" | "weighted") {
@@ -35,7 +35,7 @@ export function headlineData(): HeadlineData {
   return {
     unbanked: {
       total: HEADLINES.unbanked_adults,
-      sharePct: HEADLINES.unbanked_share_pct,
+      sharePct: OFFICIAL.unbankedSharePct,
       economies: HEADLINES.economies,
       topCountries: unbanked.slice(0, 10),
       byRegion: byRegion((c) => {
@@ -44,7 +44,7 @@ export function headlineData(): HeadlineData {
       }, "sum"),
     },
     gender: {
-      weighted: HEADLINES.gender_gap_pts,
+      weighted: OFFICIAL.genderGapPts,
       byRegion: byRegion(
         (c) => (c.gender_gap_pts === null || c.adult_population === null ? null : { value: c.gender_gap_pts, weight: c.adult_population }),
         "weighted",

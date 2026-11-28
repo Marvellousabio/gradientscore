@@ -1,7 +1,7 @@
 // Data for the /insights deep-dive pages. Everything is computed from Sharon's country file.
 import type { Group } from "./contract";
 import { GROUPS } from "./contract";
-import { COUNTRIES, HEADLINES, type Country } from "./countries";
+import { COUNTRIES, HEADLINES, OFFICIAL, type Country } from "./countries";
 import { unbankedAdults } from "./insights";
 
 export type Row = { code?: string; label: string; value: number; note?: string };
@@ -80,7 +80,7 @@ export function unbankedData() {
 export function genderData() {
   const withGap = COUNTRIES.filter((c) => c.gender_gap_pts !== null).sort((a, b) => b.gender_gap_pts! - a.gender_gap_pts!);
   return {
-    weighted: HEADLINES.gender_gap_pts,
+    weighted: OFFICIAL.genderGapPts,
     byRegion: weightedBy((c) => c.region, (c) => c.gender_gap_pts),
     byIncome: weightedBy((c) => c.income_group || "Not classified", (c) => c.gender_gap_pts).sort(
       (a, b) => INCOME_ORDER.indexOf(a.label) - INCOME_ORDER.indexOf(b.label),

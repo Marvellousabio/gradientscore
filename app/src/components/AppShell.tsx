@@ -84,9 +84,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Suspense>
         </nav>
         <div className="mt-auto rounded-lg bg-brand p-4 text-white">
-          <p className="text-sm font-semibold">141 economies</p>
+          <p className="text-sm font-semibold">140 economies modelled</p>
           <p className="mt-1 text-[13px] leading-snug text-white/85">
-            Built on Global Findex 2025 and IMF access data. Team Gradient, 10Alytics Hackathon 2026.
+            Built on Global Findex 2025 and IMF data. Team Gradient, 10Alytics Hackathon 2026.
           </p>
         </div>
       </aside>

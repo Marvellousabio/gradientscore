@@ -129,7 +129,7 @@ export default function AboutPage() {
           ))}
         </ul>
         <p className="mt-4 text-[13px] leading-relaxed text-muted">
-          Bars run from 0.5 (random guessing) to 1.0 (perfect). Scores within a region are a little lower than the overall 0.885. That&apos;s expected: countries in one region are more alike, so the model relies more on personal details.
+          Bars run from 0.5 (random guessing) to 1.0 (perfect). Most regions score a little lower than the overall 0.885. That&apos;s expected: countries in one region are more alike, so the model relies more on personal details. East Asia &amp; Pacific and the high-income countries score slightly higher.
         </p>
       </Card>
 

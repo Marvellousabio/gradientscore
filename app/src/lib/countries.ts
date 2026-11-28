@@ -31,6 +31,14 @@ export type Country = {
 export const DATA_IS_MOCK: boolean = data.is_mock;
 /** "computed" = index built in scripts/build-data.mjs from Sharon's indicators (plan §5.2); "file" = Sharon's own scores. */
 export const INDEX_SOURCE: string = data.index_source;
+/** Headline numbers as stated by Sharon (data owner, plan §5.2). Shown on Home and Insights. */
+export const OFFICIAL = {
+  unbankedSharePct: 21, // adults without an account
+  genderGapPts: 4, // global gender gap in account ownership
+  nigeriaGenderGapPts: 22,
+  leaders: 27,
+} as const;
+
 export const HEADLINES = data.headlines as {
   unbanked_adults: number;
   unbanked_share_pct: number | null;
