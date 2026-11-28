@@ -7,13 +7,19 @@ GET   warm-up ping              -> 200 {"ok": true}
 Local dev: `npm run model` serves this on http://localhost:8000, and
 PREDICT_URL=http://localhost:8000 in .env.local points the Next.js route at it.
 """
+import importlib.util
 import json
 import os
-import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_model"))
-from predict import predict  # noqa: E402  (loads the model once per instance)
+# Load Yusuf's _model/predict.py by path under a unique name. A plain `from predict import predict`
+# breaks on Vercel: this handler file is itself imported as module "predict", so Python would
+# find this file again instead of the model.
+_MODEL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_model", "predict.py")
+_spec = importlib.util.spec_from_file_location("gradient_model_predict", _MODEL_FILE)
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)  # loads the model once per instance
+predict = _mod.predict
 
 
 class handler(BaseHTTPRequestHandler):
