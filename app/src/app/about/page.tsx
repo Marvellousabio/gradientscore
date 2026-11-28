@@ -1,33 +1,63 @@
 import type { Metadata } from "next";
-import { ShieldCheck, Database, Brain, BarChart3, AppWindow, ArrowRight } from "lucide-react";
+import { ShieldCheck, Database, Brain, BarChart3, AppWindow, ArrowRight, AlertTriangle } from "lucide-react";
 import { Card, IconTile, PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "About & method" };
 
+// All model facts below come from model/model_card.md (Yusuf, v1). Keep them in sync with it.
+
 const FLOW = [
-  { icon: Database, title: "Data", body: "Global Findex 2025 (about 145,000 adults, 141 economies), IMF Financial Access Survey, IMF climate indicators." },
-  { icon: Brain, title: "Model", body: "LightGBM predicts if a person has an account. SHAP values become three plain-English reasons." },
-  { icon: BarChart3, title: "Index", body: "Inclusion, access and green pillars, each 0–100, averaged equally into the Readiness score." },
-  { icon: AppWindow, title: "App", body: "This site. Check a profile, explore countries, read the method." },
+  { icon: Database, title: "Data", body: "Global Findex 2025 survey: 144,090 adults in 140 countries. Plus IMF access and climate data for the country index." },
+  { icon: Brain, title: "Model", body: "LightGBM predicts whether a person has an account. SHAP turns each prediction into three plain-English reasons." },
+  { icon: BarChart3, title: "Index", body: "Inclusion, access and green finance pillars, each 0–100, averaged equally into the Readiness score." },
+  { icon: AppWindow, title: "App", body: "Check a profile, see what would help most, compare countries, explore the index." },
 ];
 
-// TODO(verify): fill from Yusuf's model_card.md at 6 PM Saturday.
 const METRICS = [
-  { label: "ROC-AUC", value: "TBC" },
-  { label: "F1", value: "TBC" },
-  { label: "Accuracy", value: "TBC" },
+  { label: "ROC-AUC", ours: "0.885", base: "0.870" },
+  { label: "F1 score", ours: "0.878", base: "0.869" },
+  { label: "Accuracy", ours: "82.3%", base: "80.9%" },
 ];
+
+const REGIONS = [
+  { name: "Europe & Central Asia", owned: 72, auc: 0.825 },
+  { name: "South Asia", owned: 66, auc: 0.828 },
+  { name: "Middle East & North Africa", owned: 43, auc: 0.829 },
+  { name: "Sub-Saharan Africa", owned: 56, auc: 0.832 },
+  { name: "Latin America & Caribbean", owned: 59, auc: 0.833 },
+  { name: "East Asia & Pacific", owned: 73, auc: 0.886 },
+  { name: "High-income countries", owned: 92, auc: 0.89 },
+];
+
+const DRIVERS = [
+  { name: "Country", note: "About 3.5 times more important than the next factor. The same person can have very different chances in different countries." },
+  { name: "Internet use", note: "People who don't use the internet are much less likely to have an account." },
+  { name: "Education", note: "More education, higher chance. University gives the biggest boost." },
+  { name: "Having work", note: "Working or looking for work raises the chance." },
+  { name: "Age", note: "The youngest adults are the most left out." },
+  { name: "Income", note: "Richer people within a country are more likely to have an account." },
+  { name: "Owning a phone", note: "Only about 1 in 10 people has no phone, but for them it is one of the biggest barriers." },
+  { name: "Gender", note: "Women are a little less likely to have an account, even with the same income, education and work." },
+  { name: "Town or village", note: "Barely matters once internet, income and education are known." },
+];
+
+const INPUTS = [
+  "Country", "Age", "Gender", "Education", "Income group (within their country)",
+  "In the workforce", "Town or village", "Internet use", "Mobile phone ownership",
+];
+
+const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 export default function AboutPage() {
   return (
     <>
-      <PageHeader title="About & method" subtitle="How Gradient Score works, where the data comes from, and what it should and shouldn't be used for." />
+      <PageHeader title="About & method" subtitle="How Gradient Score works, where the data comes from, how well the model performs, and what it must not be used for." />
 
-      <Card>
+      <Card className="enter">
         <h2 className="text-base font-semibold">How it works</h2>
         <ol className="mt-5 grid gap-4 md:grid-cols-4">
           {FLOW.map((s, i) => (
-            <li key={s.title} className="relative rounded-md bg-canvas p-4">
+            <li key={s.title} className="enter relative rounded-md bg-canvas p-4" style={stagger(i + 1)}>
               <div className="flex items-center gap-3">
                 <IconTile icon={s.icon} />
                 <span className="font-semibold">{i + 1}. {s.title}</span>
@@ -40,52 +70,118 @@ export default function AboutPage() {
       </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="enter" style={stagger(2)}>
           <h2 className="text-base font-semibold">The inclusion model</h2>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
-            <p><span className="font-medium text-ink">Target:</span> has an account at a formal financial institution or a mobile money provider.</p>
-            <p><span className="font-medium text-ink">Inputs:</span> country, age, gender, education, income group within the country, workforce status, mobile phone ownership and internet use, plus country-level access indicators from the IMF.</p>
-            <p><span className="font-medium text-ink">Method:</span> logistic regression baseline and a LightGBM main model, trained with survey weights on an 80/20 stratified split and checked by region.</p>
+            <p><span className="font-medium text-ink">Predicts:</span> whether a person has an account at a bank or other formal financial institution, or a mobile money provider. About 74% of surveyed adults do.</p>
+            <p><span className="font-medium text-ink">Trained on:</span> Global Findex 2025 (World Bank, surveyed in 2024): 144,090 adults aged 15 and over in 140 countries. Survey weights are used, so results reflect real populations.</p>
+            <p><span className="font-medium text-ink">Method:</span> a logistic regression baseline and a LightGBM main model, trained on 80% of people and tested on the 20% held back.</p>
           </div>
-          <dl className="mt-5 grid grid-cols-3 gap-3">
-            {METRICS.map((m) => (
-              <div key={m.label} className="rounded-md bg-canvas p-3">
-                <dt className="text-xs text-muted">{m.label}</dt>
-                <dd className="tnum mt-1 text-xl font-semibold">{m.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="mt-4 text-sm font-medium text-ink">Nine inputs</p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {INPUTS.map((x) => <li key={x} className="rounded-full bg-canvas px-2.5 py-1 text-[13px] text-ink-2">{x}</li>)}
+          </ul>
+          <p className="mt-3 text-[13px] leading-relaxed text-muted">
+            Left out on purpose: questions like &ldquo;do you save at a bank?&rdquo;. Only account holders can do those, so using them would give the model the answer.
+          </p>
         </Card>
 
-        <Card>
-          <h2 className="text-base font-semibold">The Readiness Index</h2>
-          <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
-            <p><span className="font-medium text-ink">Inclusion:</span> account ownership, digital payments, formal saving, formal borrowing (Global Findex).</p>
-            <p><span className="font-medium text-ink">Access:</span> bank branches, ATMs and mobile money agents per 100,000 adults, and mobile money accounts per 1,000 adults (IMF Financial Access Survey, latest year).</p>
-            <p><span className="font-medium text-ink">Green finance:</span> green bond issuance per adult (2020–24), environmental taxes as a share of GDP, and public investment in renewable energy as a share of GDP (IMF climate-related indicators).</p>
-            <p>Each indicator is scaled 0–100 across countries. Pillars are averaged equally. Countries missing a whole pillar are marked &ldquo;Insufficient data&rdquo; rather than guessed. Groups are split at the median inclusion and green scores.</p>
-          </div>
+        <Card className="enter" style={stagger(3)}>
+          <h2 className="text-base font-semibold">How well it works</h2>
+          <p className="mt-1 text-[13px] text-muted">On the 20% of people the model never saw during training.</p>
+          <table className="mt-4 w-full text-sm">
+            <thead>
+              <tr className="text-xs uppercase tracking-wide text-muted">
+                <th className="rounded-l-md bg-canvas px-3 py-2 text-left font-medium">Measure</th>
+                <th className="bg-canvas px-3 py-2 text-right font-medium">Baseline</th>
+                <th className="rounded-r-md bg-canvas px-3 py-2 text-right font-medium">Our model</th>
+              </tr>
+            </thead>
+            <tbody>
+              {METRICS.map((m) => (
+                <tr key={m.label} className="border-b border-line last:border-0">
+                  <td className="px-3 py-2.5">{m.label}</td>
+                  <td className="tnum px-3 py-2.5 text-right text-muted">{m.base}</td>
+                  <td className="tnum px-3 py-2.5 text-right text-base font-semibold text-brand-ink">{m.ours}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-4 rounded-md bg-brand-soft px-3 py-2.5 text-[13px] leading-relaxed text-brand-ink">
+            <span className="font-semibold">ROC-AUC 0.885 means:</span> take one person with an account and one without. The model ranks them correctly about 88 or 89 times in 100. Random guessing gets 50.
+          </p>
         </Card>
       </div>
 
+      <Card className="enter mt-6" style={stagger(4)}>
+        <h2 className="text-base font-semibold">Does it work everywhere?</h2>
+        <p className="mt-1 text-[13px] text-muted">ROC-AUC checked region by region, so it isn&apos;t only good for rich countries. Nigeria on its own: 0.894.</p>
+        <ul className="mt-5 flex flex-col gap-3">
+          {REGIONS.map((r, i) => (
+            <li key={r.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[220px_minmax(0,1fr)_auto]">
+              <span className="text-sm">{r.name}<span className="block text-xs text-muted sm:hidden">{r.owned}% have an account</span></span>
+              <div className="relative order-3 col-span-2 h-2.5 rounded-full bg-canvas sm:order-none sm:col-span-1">
+                {/* Bar runs from 0.5 (random guess) to 1.0 (perfect). */}
+                <div className="grow-x h-2.5 rounded-full bg-brand" style={{ width: `${((r.auc - 0.5) / 0.5) * 100}%`, ...stagger(i) }} />
+              </div>
+              <span className="tnum text-right text-sm font-semibold">{r.auc.toFixed(3)}<span className="ml-2 hidden text-xs font-normal text-muted sm:inline">{r.owned}% have an account</span></span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-[13px] leading-relaxed text-muted">
+          Bars run from 0.5 (random guessing) to 1.0 (perfect). Scores within a region are a little lower than the overall 0.885. That&apos;s expected: countries in one region are more alike, so the model relies more on personal details.
+        </p>
+      </Card>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <Card className="enter" style={stagger(5)}>
+          <h2 className="text-base font-semibold">Why people are left out</h2>
+          <p className="mt-1 text-[13px] text-muted">What the model leans on most (SHAP importance), most important first.</p>
+          <ol className="mt-4 flex flex-col divide-y divide-line">
+            {DRIVERS.map((d, i) => (
+              <li key={d.name} className="flex gap-3 py-2.5">
+                <span className={`tnum grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${i === 0 ? "bg-brand text-white" : "bg-canvas text-ink-2"}`}>{i + 1}</span>
+                <p className="text-[15px] leading-snug"><span className="font-medium">{d.name}.</span> <span className="text-muted">{d.note}</span></p>
+              </li>
+            ))}
+          </ol>
+        </Card>
+
+        <div className="flex flex-col gap-6">
+          <Card className="enter" style={stagger(6)}>
+            <h2 className="text-base font-semibold">The Readiness Index</h2>
+            <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
+              <p><span className="font-medium text-ink">Inclusion:</span> account ownership, digital payments, formal saving, formal borrowing (Global Findex).</p>
+              <p><span className="font-medium text-ink">Access:</span> bank branches, ATMs and mobile money agents per 100,000 adults, and mobile money accounts per 1,000 adults (IMF Financial Access Survey, latest year).</p>
+              <p><span className="font-medium text-ink">Green finance:</span> green bonds per adult (2020–24), environmental taxes as a share of GDP, and public investment in renewable energy (IMF climate indicators).</p>
+              <p>Each indicator is scaled 0–100 across countries and the pillars are averaged equally. Countries missing a whole pillar are marked &ldquo;Insufficient data&rdquo;, not guessed.</p>
+            </div>
+          </Card>
+        </div>
+      </div>
+
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="enter border-brand/30" style={stagger(7)}>
           <div className="flex items-center gap-3">
             <IconTile icon={ShieldCheck} />
-            <h2 className="text-base font-semibold">Responsible use</h2>
+            <h2 className="text-base font-semibold">Using it fairly</h2>
           </div>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-            Gender, income and location are used to find and close exclusion gaps, not to deny anyone credit. Results describe
-            groups of people with similar profiles, not individuals. Do not use this tool to make lending decisions about a person.
+            The model uses gender, age and income to <span className="font-medium text-ink">find the people being left out and understand what holds them back</span>, never to turn anyone away. The goal is products and policies that bring these people in.
+          </p>
+          <p className="mt-3 flex gap-2 rounded-md bg-danger-soft px-3 py-2.5 text-[13px] font-medium leading-relaxed text-danger">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
+            It is not a credit score. It says nothing about whether someone will repay a loan, and must never be used to decide who gets one.
           </p>
         </Card>
-        <Card>
-          <h2 className="text-base font-semibold">Limitations</h2>
+        <Card className="enter" style={stagger(8)}>
+          <h2 className="text-base font-semibold">What it can&apos;t do</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-ink-2">
-            <li>Survey data: answers are self-reported and some countries have small samples.</li>
-            <li>Country indicators use the latest year available, which differs by country.</li>
-            <li>Green finance data is patchy, so the green pillar is the least certain.</li>
-            <li>The model shows association, not cause.</li>
+            <li><span className="font-medium text-ink">Links, not causes.</span> Internet use and having an account go together. That doesn&apos;t prove internet access will get someone an account. The same applies to &ldquo;What would help most&rdquo;.</li>
+            <li><span className="font-medium text-ink">One snapshot.</span> One survey year, so it can&apos;t show change over time.</li>
+            <li><span className="font-medium text-ink">Small samples per country.</span> About 1,000 people each, so single-country results are less certain than regional ones.</li>
+            <li><span className="font-medium text-ink">Self-reported answers.</span> People can make mistakes.</li>
+            <li><span className="font-medium text-ink">Patchy green data.</span> The green pillar is the least certain part of the index.</li>
           </ul>
         </Card>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, UserRoundSearch, Globe2, BookOpen } from "lucide-react";
@@ -12,10 +13,62 @@ const NAV = [
   { href: "/about", label: "About & method", short: "About", icon: BookOpen },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const isActive = (path: string | null, href: string) =>
+  path !== null && (href === "/" ? path === "/" : path.startsWith(href));
 
+function SideLinks({ path }: { path: string | null }) {
+  return (
+    <>
+      {NAV.map(({ href, label, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={isActive(path, href) ? "page" : undefined}
+          className={`press flex h-11 items-center gap-3 rounded-full px-3 text-[15px] ${
+            isActive(path, href) ? "bg-brand-soft font-semibold text-brand-ink" : "text-ink-2 hover:bg-canvas"
+          }`}
+        >
+          <Icon size={19} strokeWidth={1.75} aria-hidden />
+          {label}
+        </Link>
+      ))}
+    </>
+  );
+}
+
+function BottomLinks({ path }: { path: string | null }) {
+  return (
+    <>
+      {NAV.map(({ href, short, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={isActive(path, href) ? "page" : undefined}
+          className={`press flex h-16 flex-col items-center justify-center gap-1 text-xs ${
+            isActive(path, href) ? "font-semibold text-brand-ink" : "text-muted"
+          }`}
+        >
+          <span className={`grid h-7 w-12 place-items-center rounded-full transition-all duration-300 ${isActive(path, href) ? "scale-100 bg-brand-soft" : "scale-90"}`}>
+            <Icon size={20} strokeWidth={1.75} aria-hidden />
+          </span>
+          {short}
+        </Link>
+      ))}
+    </>
+  );
+}
+
+// usePathname needs a Suspense boundary under Cache Components (pages with params not
+// pre-built). Only the nav reads the URL, so only the nav waits; the fallback is the same
+// links with nothing highlighted.
+function ActiveSide() {
+  return <SideLinks path={usePathname()} />;
+}
+function ActiveBottom() {
+  return <BottomLinks path={usePathname()} />;
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:flex">
       <aside className="sticky top-0 hidden h-dvh lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-line lg:bg-surface lg:px-4 lg:py-6">
@@ -25,19 +78,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <p className="px-3 pb-2 text-xs font-medium uppercase tracking-wider text-muted">Menu</p>
         <nav className="flex flex-col gap-1" aria-label="Main">
-          {NAV.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active(href) ? "page" : undefined}
-              className={`press flex h-11 items-center gap-3 rounded-full px-3 text-[15px] ${
-                active(href) ? "bg-brand-soft font-semibold text-brand-ink" : "text-ink-2 hover:bg-canvas"
-              }`}
-            >
-              <Icon size={19} strokeWidth={1.75} aria-hidden />
-              {label}
-            </Link>
-          ))}
+          <Suspense fallback={<SideLinks path={null} />}>
+            <ActiveSide />
+          </Suspense>
         </nav>
         <div className="mt-auto rounded-lg bg-brand p-4 text-white">
           <p className="text-sm font-semibold">141 economies</p>
@@ -60,21 +103,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        {NAV.map(({ href, short, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active(href) ? "page" : undefined}
-            className={`press flex h-16 flex-col items-center justify-center gap-1 text-xs ${
-              active(href) ? "font-semibold text-brand-ink" : "text-muted"
-            }`}
-          >
-            <span className={`grid h-7 w-12 place-items-center rounded-full transition-all duration-300 ${active(href) ? "scale-100 bg-brand-soft" : "scale-90"}`}>
-              <Icon size={20} strokeWidth={1.75} aria-hidden />
-            </span>
-            {short}
-          </Link>
-        ))}
+        <Suspense fallback={<BottomLinks path={null} />}>
+          <ActiveBottom />
+        </Suspense>
       </nav>
     </div>
   );

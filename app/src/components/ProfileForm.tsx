@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Loader2, RotateCcw, UserRoundSearch, AlertCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2, RotateCcw, UserRoundSearch, AlertCircle, Link2, Check } from "lucide-react";
 import { EDUCATION, QUINTILES, HAS_URBAN_FIELD, PredictionSchema, type Prediction } from "@/lib/contract";
 import { BTN, BTN_BASE, Card } from "./ui";
 import { ResultCard, ResultSkeleton } from "./ResultCard";
@@ -81,6 +81,24 @@ function Segmented<T extends string | boolean>({ name, label, value, options, on
   );
 }
 
+// Shareable links: the profile lives in the URL, e.g. /check?c=NGA&a=27&g=female&e=primary_or_less&i=1&w=0&ph=0&net=0&u=0
+const b = (v: boolean | null) => (v === null ? "" : v ? "1" : "0");
+function toQuery(f: FormState): string {
+  const q = new URLSearchParams({ c: f.country_code, a: f.age, g: f.gender, e: f.education, i: f.income_quintile, w: b(f.employed), ph: b(f.has_mobile_phone), net: b(f.uses_internet) });
+  if (f.urban !== null) q.set("u", b(f.urban));
+  return q.toString();
+}
+function fromQuery(sp: URLSearchParams): FormState | null {
+  const bool = (k: string) => (sp.get(k) === "1" ? true : sp.get(k) === "0" ? false : null);
+  const f: FormState = {
+    country_code: sp.get("c") ?? "", age: sp.get("a") ?? "",
+    gender: (["female", "male"].includes(sp.get("g") ?? "") ? sp.get("g") : "") as FormState["gender"],
+    education: (["primary_or_less", "secondary", "tertiary"].includes(sp.get("e") ?? "") ? sp.get("e") : "") as FormState["education"],
+    income_quintile: sp.get("i") ?? "", employed: bool("w"), has_mobile_phone: bool("ph"), uses_internet: bool("net"), urban: bool("u"),
+  };
+  return f.country_code && f.age ? f : null;
+}
+
 const YES_NO = [{ value: true, label: "Yes" }, { value: false, label: "No" }];
 
 export function ProfileForm({ countries, initialCountry, countryPages }: { countries: Option[]; initialCountry?: string; countryPages: string[] }) {
@@ -92,6 +110,34 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
   // The profile behind the current result, so changing the comparison country re-runs exactly that person.
   const [submitted, setSubmitted] = useState<FormState | null>(null);
   const [comparing, setComparing] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const ranFromLink = useRef(false);
+
+  // Opened from a shared link: fill the form and run it once.
+  useEffect(() => {
+    if (ranFromLink.current) return;
+    ranFromLink.current = true;
+    const f = fromQuery(new URLSearchParams(window.location.search));
+    if (!f) return;
+    const known = countries.some((c) => c.code === f.country_code);
+    if (!known) return;
+    const id = requestAnimationFrame(() => {
+      setForm(f);
+      void submit(f);
+    });
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard blocked: the address bar still has the link */
+    }
+  }
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -139,6 +185,7 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
       if (!parsed.success) throw new Error("We got an unexpected answer. Please try again.");
       setResult(parsed.data);
       setSubmitted(f);
+      window.history.replaceState(null, "", `/check?${toQuery(f)}`);
       setStatus("done");
       if (quiet) return;
       if (window.innerWidth < 1024) requestAnimationFrame(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -247,6 +294,14 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
 
       <div id="result" className="scroll-mt-20">
         {status === "loading" && <ResultSkeleton />}
+        {status === "done" && result && (
+          <div className="enter mb-3 flex items-center justify-between gap-3 px-1">
+            <p className="text-[13px] text-muted">Result for this profile</p>
+            <button type="button" onClick={() => void copyLink()} className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-[13px] font-medium hover:bg-canvas">
+              {copied ? <><Check size={14} className="text-brand" aria-hidden /> Link copied</> : <><Link2 size={14} aria-hidden /> Copy link</>}
+            </button>
+          </div>
+        )}
         {status === "done" && result && (
           <ResultCard
             result={result}

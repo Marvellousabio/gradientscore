@@ -8,24 +8,39 @@ import { GROUPS, type Group } from "@/lib/contract";
 import { fmt } from "@/lib/groups";
 import { GroupBadge } from "./ui";
 
-type Row = Country & { rank: number | null };
+type Row = Country & { rank: number | null; unbanked: number | null };
+
+const people = (n: number | null) =>
+  n === null ? "—" : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : `${Math.round(n / 1e3)}K`;
 
 export function CountryTable({ rows }: { rows: Row[] }) {
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<Group | "All">("All");
   const [region, setRegion] = useState("All");
+  const [sort, setSort] = useState<"ready" | "excluded">("ready");
   const regions = useMemo(() => [...new Set(rows.map((r) => r.region))].sort(), [rows]);
 
-  const shown = rows.filter(
-    (r) =>
-      (group === "All" || r.group === group) &&
-      (region === "All" || r.region === region) &&
-      r.country_name.toLowerCase().includes(q.trim().toLowerCase()),
-  );
+  const shown = rows
+    .filter(
+      (r) =>
+        (group === "All" || r.group === group) &&
+        (region === "All" || r.region === region) &&
+        r.country_name.toLowerCase().includes(q.trim().toLowerCase()),
+    )
+    .sort((a, b) => (sort === "excluded" ? (b.unbanked ?? -1) - (a.unbanked ?? -1) : 0));
+  const maxUnbanked = Math.max(1, ...rows.map((r) => r.unbanked ?? 0));
 
   return (
     <div>
       <div className="flex flex-col gap-3">
+        <div className="inline-flex self-start rounded-full bg-canvas p-1" role="group" aria-label="Sort countries">
+          {([["ready", "Most ready"], ["excluded", "Most people excluded"]] as const).map(([k, label]) => (
+            <button key={k} onClick={() => setSort(k)} aria-pressed={sort === k}
+              className={`press h-9 rounded-full px-4 text-[13px] font-semibold ${sort === k ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
         <div role="tablist" aria-label="Filter by group" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
           {(["All", ...GROUPS] as const).map((g) => (
             <button key={g} role="tab" aria-selected={group === g} onClick={() => setGroup(g)}
@@ -66,6 +81,7 @@ export function CountryTable({ rows }: { rows: Row[] }) {
                 <th className="rounded-l-md bg-canvas px-3 py-2.5 font-medium">Rank</th>
                 <th className="bg-canvas px-3 py-2.5 font-medium">Country</th>
                 <th className="bg-canvas px-3 py-2.5 font-medium">Group</th>
+                <th className="bg-canvas px-3 py-2.5 text-right font-medium">No account</th>
                 <th className="bg-canvas px-3 py-2.5 text-right font-medium">Inclusion</th>
                 <th className="bg-canvas px-3 py-2.5 text-right font-medium">Access</th>
                 <th className="bg-canvas px-3 py-2.5 text-right font-medium">Green</th>
@@ -83,6 +99,14 @@ export function CountryTable({ rows }: { rows: Row[] }) {
                     <span className="block text-xs text-muted">{r.region}</span>
                   </td>
                   <td className="px-3 py-3"><GroupBadge group={r.group} size="sm" /></td>
+                  <td className="px-3 py-3 text-right">
+                    <span className="tnum font-medium">{people(r.unbanked)}</span>
+                    {sort === "excluded" && r.unbanked !== null && (
+                      <span className="mt-1 ml-auto block h-1 w-20 rounded-full bg-canvas">
+                        <span className="grow-x block h-1 rounded-full bg-danger" style={{ width: `${(r.unbanked / maxUnbanked) * 100}%` }} />
+                      </span>
+                    )}
+                  </td>
                   <td className="tnum px-3 py-3 text-right">{fmt.score(r.inclusion_pillar)}</td>
                   <td className="tnum px-3 py-3 text-right">{fmt.score(r.access_pillar)}</td>
                   <td className="tnum px-3 py-3 text-right">{fmt.score(r.green_pillar)}</td>
@@ -102,7 +126,10 @@ export function CountryTable({ rows }: { rows: Row[] }) {
                     <span className="block truncate font-medium">{r.country_name}</span>
                     <span className="mt-1 block"><GroupBadge group={r.group} size="sm" /></span>
                   </span>
-                  <span className="tnum text-lg font-semibold">{fmt.score(r.readiness_score)}</span>
+                  <span className="tnum text-right">
+                    <span className="block text-lg font-semibold">{sort === "excluded" ? people(r.unbanked) : fmt.score(r.readiness_score)}</span>
+                    <span className="block text-xs text-muted">{sort === "excluded" ? "no account" : "readiness"}</span>
+                  </span>
                   <ChevronRight size={18} className="text-muted" aria-hidden />
                 </Link>
               </li>

@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Landmark, Smartphone, Users, Scale, UserRoundSearch } from "lucide-react";
+import { ArrowLeft, Landmark, Smartphone, Users, Scale, UserRoundSearch, Sparkles, Target } from "lucide-react";
+import { insightFor } from "@/lib/insights";
 import { ButtonLink, Card, GroupBadge, MockNotice, StatCard } from "@/components/ui";
 import { PillarBars } from "@/components/PillarBars";
 import { GroupScatter, type Point } from "@/components/GroupScatter";
 import { COUNTRIES, DATA_IS_MOCK, MEDIANS, SCORED_COUNT, getCountry, rankOf, regionAverage } from "@/lib/countries";
 import { GROUP_STYLE, fmt } from "@/lib/groups";
+
+// All countries are pre-built, so waiting on params is near-instant. Opt out of the dev-only
+// "instant navigation" check rather than wrapping the whole page in Suspense.
+export const instant = false;
 
 export function generateStaticParams() {
   return COUNTRIES.map((c) => ({ code: c.country_code }));
@@ -22,6 +27,7 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
   const c = getCountry(code);
   if (!c) notFound();
   const rank = rankOf(c.country_code);
+  const insight = insightFor(c);
 
   const points: Point[] = COUNTRIES.flatMap((x) =>
     x.inclusion_pillar === null || x.green_pillar === null
@@ -44,6 +50,28 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
         <ButtonLink href={`/check?country=${c.country_code}`} icon={UserRoundSearch}>Check a profile here</ButtonLink>
       </div>
       {DATA_IS_MOCK && <MockNotice>Preview: placeholder numbers, not real results.</MockNotice>}
+
+      <section className="enter mb-6 overflow-hidden rounded-lg border border-line bg-surface">
+        <div className="grid gap-0 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="p-5 sm:p-6">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand"><Sparkles size={14} aria-hidden /> Key insight</p>
+            <p className="mt-2 text-[20px] font-semibold leading-snug tracking-tight sm:text-[22px]">{insight.headline}</p>
+            {insight.points.length > 0 && (
+              <ul className="mt-4 flex flex-col gap-2">
+                {insight.points.map((pt, i) => (
+                  <li key={pt} className="enter flex gap-2.5 text-[15px] leading-relaxed text-ink-2" style={{ "--i": i + 2 } as React.CSSProperties}>
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />{pt}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="border-t border-line bg-brand-soft/60 p-5 sm:p-6 md:border-l md:border-t-0">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-ink"><Target size={14} aria-hidden /> Opportunity for fintechs</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink">{insight.opportunity}</p>
+          </div>
+        </div>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <Card>

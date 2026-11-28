@@ -3,11 +3,12 @@ import { Card, MockNotice, PageHeader } from "@/components/ui";
 import { CountryTable } from "@/components/CountryTable";
 import { GroupLegend, GroupScatter, type Point } from "@/components/GroupScatter";
 import { DATA_IS_MOCK, MEDIANS, RANKED, rankOf } from "@/lib/countries";
+import { unbankedAdults } from "@/lib/insights";
 
 export const metadata: Metadata = { title: "Country explorer" };
 
 export default function ExplorePage() {
-  const rows = RANKED.map((c) => ({ ...c, rank: rankOf(c.country_code) }));
+  const rows = RANKED.map((c) => ({ ...c, rank: rankOf(c.country_code), unbanked: unbankedAdults(c) }));
   const points: Point[] = RANKED.flatMap((c) =>
     c.inclusion_pillar === null || c.green_pillar === null
       ? []
