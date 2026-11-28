@@ -17,13 +17,14 @@ const BAND_TEXT = {
   High: "People with this profile are likely to have an account.",
 };
 
+// `strength` is the size of the SHAP value in log-odds (from the model). Rough bands:
 function strengthLabel(s: number) {
-  if (s >= 0.12) return "Strong";
-  if (s >= 0.06) return "Moderate";
+  if (s >= 0.5) return "Strong";
+  if (s >= 0.2) return "Moderate";
   return "Slight";
 }
 
-export function ResultCard({ result }: { result: Prediction }) {
+export function ResultCard({ result, hasCountryPage }: { result: Prediction; hasCountryPage: boolean }) {
   const pct = Math.round(result.inclusion_probability * 100);
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
@@ -79,9 +80,11 @@ export function ResultCard({ result }: { result: Prediction }) {
         </div>
         <div className="mt-3 flex items-center justify-between gap-3">
           <GroupBadge group={result.country.group} />
-          <Link href={`/explore/${result.country.code}`} className="inline-flex h-11 items-center gap-1 text-sm font-medium text-brand-ink hover:underline">
-            See country <ArrowRight size={16} aria-hidden />
-          </Link>
+          {hasCountryPage && (
+            <Link href={`/explore/${result.country.code}`} className="inline-flex h-11 items-center gap-1 text-sm font-medium text-brand-ink hover:underline">
+              See country <ArrowRight size={16} aria-hidden />
+            </Link>
+          )}
         </div>
       </Card>
 

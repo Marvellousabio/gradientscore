@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/py/predict.py": {
+      "maxDuration": 60,
+      "memory": 2048,
+      "excludeFiles": "{node_modules,.next,src,public,mock,scripts}/**"
+    }
+  }
+}

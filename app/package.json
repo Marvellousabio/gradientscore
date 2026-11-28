@@ -8,8 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "data": "node scripts/build-data.mjs",
-    "predev": "node scripts/build-data.mjs",
-    "prebuild": "node scripts/build-data.mjs"
+    "predev": "node scripts/sync-model.mjs && node scripts/build-data.mjs",
+    "prebuild": "node scripts/sync-model.mjs && node scripts/build-data.mjs",
+    "sync-model": "node scripts/sync-model.mjs",
+    "model": "..\\.venv\\Scripts\\python.exe api/py/predict.py"
   },
   "dependencies": {
     "clsx": "^2.1.1",

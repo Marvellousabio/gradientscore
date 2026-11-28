@@ -1,1 +1,6 @@
-# Python deps for api/py/predict.py — mirror model/requirements.txt when it lands
+lightgbm==4.6.0
+shap==0.54.1
+scikit-learn==1.6.1
+pandas==2.2.3
+numpy==2.4.6
+joblib==1.6.0

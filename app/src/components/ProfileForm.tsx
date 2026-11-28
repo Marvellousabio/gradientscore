@@ -46,7 +46,6 @@ function validate(f: FormState): Errors {
   if (f.employed === null) e.employed = "Choose yes or no";
   if (f.has_mobile_phone === null) e.has_mobile_phone = "Choose yes or no";
   if (f.uses_internet === null) e.uses_internet = "Choose yes or no";
-  if (HAS_URBAN_FIELD && f.urban === null) e.urban = "Choose one";
   return e;
 }
 
@@ -84,7 +83,7 @@ function Segmented<T extends string | boolean>({ name, label, value, options, on
 
 const YES_NO = [{ value: true, label: "Yes" }, { value: false, label: "No" }];
 
-export function ProfileForm({ countries, initialCountry }: { countries: Option[]; initialCountry?: string }) {
+export function ProfileForm({ countries, initialCountry, countryPages }: { countries: Option[]; initialCountry?: string; countryPages: string[] }) {
   const [form, setForm] = useState<FormState>({ ...EMPTY, country_code: initialCountry ?? "" });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
@@ -118,9 +117,9 @@ export function ProfileForm({ countries, initialCountry }: { countries: Option[]
           employed: f.employed,
           has_mobile_phone: f.has_mobile_phone,
           uses_internet: f.uses_internet,
-          ...(HAS_URBAN_FIELD ? { urban: f.urban } : {}),
+          ...(HAS_URBAN_FIELD && f.urban !== null ? { urban: f.urban } : {}),
         }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(35000),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
@@ -212,7 +211,14 @@ export function ProfileForm({ countries, initialCountry }: { countries: Option[]
           </div>
 
           {HAS_URBAN_FIELD && (
-            <Segmented name="urban" label="Lives in" value={form.urban} error={errors.urban} onChange={(v) => set("urban", v)} options={[{ value: true, label: "City or town" }, { value: false, label: "Rural area" }]} />
+            <div>
+              <label htmlFor="urban" className={LABEL}>Where they live <span className="font-normal text-muted">(optional)</span></label>
+              <select id="urban" value={form.urban === null ? "" : form.urban ? "urban" : "rural"} onChange={(e) => set("urban", e.target.value === "" ? null : e.target.value === "urban")} className={`${FIELD} border-line-strong`}>
+                <option value="">Not specified</option>
+                <option value="urban">City or town</option>
+                <option value="rural">Rural area</option>
+              </select>
+            </div>
           )}
 
           <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
@@ -228,7 +234,7 @@ export function ProfileForm({ countries, initialCountry }: { countries: Option[]
 
       <div id="result" className="scroll-mt-20">
         {status === "loading" && <ResultSkeleton />}
-        {status === "done" && result && <ResultCard result={result} />}
+        {status === "done" && result && <ResultCard result={result} hasCountryPage={countryPages.includes(result.country.code)} />}
         {status === "error" && (
           <Card>
             <div className="flex gap-3" role="alert">
@@ -248,7 +254,7 @@ export function ProfileForm({ countries, initialCountry }: { countries: Option[]
             </span>
             <p className="mt-4 font-semibold">Your result appears here</p>
             <p className="mt-1 max-w-xs text-[15px] text-muted">
-              Fill in the profile, or try the example: a young woman in Nigeria with no phone.
+              Fill in the profile, or try the example: a young woman in rural Nigeria with no phone.
             </p>
           </Card>
         )}

@@ -1,14 +1,19 @@
-"""Vercel Python function: wraps Yusuf's model/predict.py.
+"""Vercel Python function wrapping Yusuf's model (api/py/_model, copied by scripts/sync-model.mjs).
 
-Until the model package lands, this returns 503 so the Next.js route
-falls back. When it lands: copy model/ next to this file (scripts handle it)
-and uncomment the import.
+POST  JSON profile (plan §7.1) -> 200 prediction (§7.2)
+                                -> 422 {"error": "..."} for bad input (ValueError from predict)
+GET   warm-up ping              -> 200 {"ok": true}
+
+Local dev: `npm run model` serves this on http://localhost:8000, and
+PREDICT_URL=http://localhost:8000 in .env.local points the Next.js route at it.
 """
-from http.server import BaseHTTPRequestHandler
 import json
+import os
+import sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
-# from model.predict import predict  # TODO(sat 6pm): enable when model/ arrives
-predict = None
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_model"))
+from predict import predict  # noqa: E402  (loads the model once per instance)
 
 
 class handler(BaseHTTPRequestHandler):
@@ -16,18 +21,30 @@ class handler(BaseHTTPRequestHandler):
         body = json.dumps(payload).encode()
         self.send_response(status)
         self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
-    def do_GET(self):  # warm-up ping
-        self._send(200, {"ok": True, "model_loaded": predict is not None})
+    def do_GET(self):
+        self._send(200, {"ok": True})
 
     def do_POST(self):
-        if predict is None:
-            return self._send(503, {"error": "model not connected"})
         try:
-            length = int(self.headers.get("content-length", 0))
+            length = int(self.headers.get("content-length") or 0)
             profile = json.loads(self.rfile.read(length) or b"{}")
-            self._send(200, predict(profile))
+        except (ValueError, json.JSONDecodeError):
+            return self._send(400, {"error": "We couldn't read that request."})
+        try:
+            return self._send(200, predict(profile))
+        except ValueError as e:  # plain-English message from the model
+            return self._send(422, {"error": str(e)})
         except Exception:
-            self._send(500, {"error": "prediction failed"})
+            return self._send(500, {"error": "The model couldn't make a prediction."})
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == "__main__":
+    print("Model ready on http://localhost:8000")
+    HTTPServer(("127.0.0.1", 8000), handler).serve_forever()

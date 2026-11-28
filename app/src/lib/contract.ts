@@ -15,8 +15,8 @@ export const QUINTILES = [
   { value: 5, label: "Richest 20%" },
 ] as const;
 
-// Flip once Yusuf confirms `urban` exists in the microdata (plan §7.1).
-export const HAS_URBAN_FIELD = false;
+// Optional field: the model works without it (confirmed with the model package).
+export const HAS_URBAN_FIELD = true;
 
 export const ProfileSchema = z.object({
   country_code: z.string().regex(/^[A-Z]{3}$/, "Choose a country"),
@@ -31,7 +31,7 @@ export const ProfileSchema = z.object({
   employed: z.boolean({ message: "Choose yes or no" }),
   has_mobile_phone: z.boolean({ message: "Choose yes or no" }),
   uses_internet: z.boolean({ message: "Choose yes or no" }),
-  urban: z.boolean().optional(),
+  urban: z.boolean().nullable().optional(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
 
@@ -61,6 +61,12 @@ export const PredictionSchema = z.object({
   source: z.enum(["model", "cached", "mock"]).optional(),
 });
 export type Prediction = z.infer<typeof PredictionSchema>;
+
+/** What predict.py returns. Its country block can have a null group before Sharon's file lands,
+ *  so we validate it loosely and rebuild the country box from country_master in the API route. */
+export const ModelOutputSchema = PredictionSchema.omit({ country: true, source: true }).extend({
+  country: z.unknown().optional(),
+});
 
 export function bandFor(p: number): Prediction["band"] {
   if (p < 0.4) return "Low";
