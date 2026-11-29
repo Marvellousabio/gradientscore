@@ -18,15 +18,22 @@ const isActive = (path: string | null, href: string) =>
   path !== null && (href === "/" ? path === "/" : path.startsWith(href));
 
 function SideLinks({ path }: { path: string | null }) {
+  const idx = NAV.findIndex((n) => isActive(path, n.href));
   return (
     <>
+      {/* One pill that slides to the active item (items are h-11 = 44px, gap-1 = 4px). */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-full bg-brand-soft transition-[transform,opacity] duration-300 ease-out"
+        style={{ transform: `translateY(${Math.max(0, idx) * 48}px)`, opacity: idx === -1 ? 0 : 1 }}
+      />
       {NAV.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           aria-current={isActive(path, href) ? "page" : undefined}
-          className={`press flex h-11 items-center gap-3 rounded-full px-3 text-[15px] ${
-            isActive(path, href) ? "bg-brand-soft font-semibold text-brand-ink" : "text-ink-2 hover:bg-canvas"
+          className={`press relative flex h-11 items-center gap-3 rounded-full px-3 text-[15px] transition-colors duration-200 ${
+            isActive(path, href) ? "font-semibold text-brand-ink" : "text-ink-2 hover:bg-canvas"
           }`}
         >
           <Icon size={19} strokeWidth={1.75} aria-hidden />
@@ -78,7 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="text-[17px] font-semibold tracking-tight">Gradient Score</span>
         </Link>
         <p className="px-3 pb-2 text-xs font-medium uppercase tracking-wider text-muted">Menu</p>
-        <nav className="flex flex-col gap-1" aria-label="Main">
+        <nav className="relative flex flex-col gap-1" aria-label="Main">
           <Suspense fallback={<SideLinks path={null} />}>
             <ActiveSide />
           </Suspense>

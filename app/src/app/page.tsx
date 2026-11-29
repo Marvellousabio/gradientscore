@@ -70,8 +70,8 @@ export default function Home() {
 
       <HeadlineExplorer data={HEADLINE_DATA} />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Card className="enter" style={{ "--i": 5 } as React.CSSProperties}>
+      <div data-reveal className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Card>
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">Most ready countries</h2>
             <Link href="/explore" className="inline-flex h-10 items-center gap-1 text-sm font-medium text-brand-ink hover:underline">
@@ -93,7 +93,7 @@ export default function Home() {
           </ol>
         </Card>
 
-        <Card className="enter" style={{ "--i": 6 } as React.CSSProperties}>
+        <Card>
           <h2 className="text-base font-semibold">Who it&apos;s for</h2>
           <div className="mt-4 flex flex-col gap-4">
             <div className="flex gap-3">

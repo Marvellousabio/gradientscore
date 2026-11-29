@@ -98,6 +98,7 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
         </Card>
       </div>
 
+      <div data-reveal>
       <h2 className="mb-3 mt-8 text-base font-semibold">Key indicators</h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={Landmark} label="Adults with an account" value={fmt.pct(c.account_ownership_pct)} note="Bank or mobile money" />
@@ -106,7 +107,9 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
         <StatCard icon={Smartphone} tone="info" label="Mobile money account" value={fmt.pct(c.mobile_money_pct)} note="Adults with a mobile money account" />
       </div>
 
-      <Card className="mt-6">
+      </div>
+
+      <Card data-reveal className="mt-6">
         <h2 className="text-base font-semibold">Where {c.country_name} sits</h2>
         <GroupScatter points={points} medians={MEDIANS} highlight={c.country_code} />
       </Card>

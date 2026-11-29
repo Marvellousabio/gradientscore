@@ -3,8 +3,8 @@ import type { LucideIcon } from "lucide-react";
 import type { Group } from "@/lib/contract";
 import { GROUP_STYLE } from "@/lib/groups";
 
-export function Card({ className = "", style, children }: { className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
-  return <section className={`rounded-lg border border-line bg-surface p-5 sm:p-6 ${className}`} style={style}>{children}</section>;
+export function Card({ className = "", children, ...rest }: React.ComponentProps<"section">) {
+  return <section {...rest} className={`rounded-lg border border-line bg-surface p-5 sm:p-6 ${className}`}>{children}</section>;
 }
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {

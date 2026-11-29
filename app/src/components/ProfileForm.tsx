@@ -293,23 +293,28 @@ export function ProfileForm({ countries, initialCountry, countryPages }: { count
       </Card>
 
       <div id="result" className="scroll-mt-20">
-        {status === "loading" && <ResultSkeleton />}
-        {status === "done" && result && (
+        {status === "loading" && !result && <ResultSkeleton />}
+        {result && (status === "done" || status === "loading") && (
           <div className="enter mb-3 flex items-center justify-between gap-3 px-1">
-            <p className="text-[13px] text-muted">Result for this profile</p>
-            <button type="button" onClick={() => void copyLink()} className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-[13px] font-medium hover:bg-canvas">
-              {copied ? <><Check size={14} className="text-brand" aria-hidden /> Link copied</> : <><Link2 size={14} aria-hidden /> Copy link</>}
+            <p className="flex items-center gap-2 text-[13px] text-muted" aria-live="polite">
+              {status === "loading" ? <><Loader2 size={13} className="animate-spin" aria-hidden /> Updating…</> : "Result for this profile"}
+            </p>
+            <button type="button" onClick={() => void copyLink()} disabled={status === "loading"} className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-[13px] font-medium hover:bg-canvas disabled:opacity-50">
+              {copied ? <><Check size={14} className="pop text-brand" aria-hidden /> Link copied</> : <><Link2 size={14} aria-hidden /> Copy link</>}
             </button>
           </div>
         )}
-        {status === "done" && result && (
-          <ResultCard
-            result={result}
-            hasCountryPage={countryPages.includes(result.country.code)}
-            countries={countries}
-            comparing={comparing}
-            onCompare={(code) => submitted && void submit(submitted, code)}
-          />
+        {result && (status === "done" || status === "loading") && (
+          // Stays mounted between checks, so the gauge, numbers and bars glide to the new values.
+          <div className={`transition-opacity duration-300 ${status === "loading" ? "pointer-events-none opacity-55" : "opacity-100"}`} aria-busy={status === "loading"}>
+            <ResultCard
+              result={result}
+              hasCountryPage={countryPages.includes(result.country.code)}
+              countries={countries}
+              comparing={comparing}
+              onCompare={(code) => submitted && void submit(submitted, code)}
+            />
+          </div>
         )}
         {status === "error" && (
           <Card>

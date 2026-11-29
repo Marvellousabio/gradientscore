@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Search, Link2, Check } from "lucide-react";
 import type { Group } from "@/lib/contract";
@@ -46,10 +46,24 @@ function Tabs({ tabs }: { tabs: Tab[] }) {
   };
 
   const current = tabs.find((t) => t.id === active) ?? tabs[0];
+
+  // One underline that slides to the active tab.
+  const listRef = useRef<HTMLDivElement>(null);
+  const [bar, setBar] = useState({ left: 0, width: 0 });
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = listRef.current?.querySelector<HTMLElement>(`#tab-${current.id}`);
+      if (el) setBar({ left: el.offsetLeft + 8, width: el.offsetWidth - 16 });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [current.id]);
+
   return (
     <div>
       <div className="flex items-center justify-between gap-3 border-b border-line">
-        <div role="tablist" className="no-scrollbar -mx-1 -mb-px flex gap-1 overflow-x-auto px-1 pr-8 [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:pr-1 sm:[mask-image:none]">
+        <div ref={listRef} role="tablist" className="relative no-scrollbar -mx-1 -mb-px flex gap-1 overflow-x-auto px-1 pr-8 [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:pr-1 sm:[mask-image:none]">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -61,9 +75,9 @@ function Tabs({ tabs }: { tabs: Tab[] }) {
               className={`press relative h-11 shrink-0 px-3 text-sm font-medium transition-colors ${t.id === current.id ? "text-ink" : "text-muted hover:text-ink"}`}
             >
               {t.label}
-              <span className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-brand transition-transform duration-300 ${t.id === current.id ? "scale-x-100" : "scale-x-0"}`} />
             </button>
           ))}
+          <span aria-hidden className="pointer-events-none absolute bottom-0 h-0.5 rounded-full bg-brand transition-[transform,width] duration-300 ease-out" style={{ width: bar.width, transform: `translateX(${bar.left}px)` }} />
         </div>
         <button type="button" onClick={() => void copy()} className="press hidden h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-muted hover:bg-canvas hover:text-ink sm:inline-flex">
           {copied ? <><Check size={14} className="text-brand" aria-hidden /> Copied</> : <><Link2 size={14} aria-hidden /> Link to this tab</>}

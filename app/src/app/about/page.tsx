@@ -113,7 +113,7 @@ export default function AboutPage() {
         </Card>
       </div>
 
-      <Card className="enter mt-6" style={stagger(4)}>
+      <Card data-reveal className="mt-6">
         <h2 className="text-base font-semibold">Does it work everywhere?</h2>
         <p className="mt-1 text-[13px] text-muted">ROC-AUC checked region by region, so it isn&apos;t only good for rich countries. Nigeria on its own: 0.894.</p>
         <ul className="mt-5 flex flex-col gap-3">
@@ -134,7 +134,7 @@ export default function AboutPage() {
       </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <Card className="enter" style={stagger(5)}>
+        <Card data-reveal>
           <h2 className="text-base font-semibold">Why people are left out</h2>
           <p className="mt-1 text-[13px] text-muted">What the model leans on most (SHAP importance), most important first.</p>
           <ol className="mt-4 flex flex-col divide-y divide-line">
@@ -148,7 +148,7 @@ export default function AboutPage() {
         </Card>
 
         <div className="flex flex-col gap-6">
-          <Card className="enter" style={stagger(6)}>
+          <Card data-reveal>
             <h2 className="text-base font-semibold">The Readiness Index</h2>
             <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
               <p><span className="font-medium text-ink">Inclusion:</span> account ownership, digital payments, formal saving, formal borrowing (Global Findex).</p>
@@ -162,7 +162,7 @@ export default function AboutPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card className="enter border-brand/30" style={stagger(7)}>
+        <Card data-reveal className="border-brand/30">
           <div className="flex items-center gap-3">
             <IconTile icon={ShieldCheck} />
             <h2 className="text-base font-semibold">Using it fairly</h2>
@@ -175,7 +175,7 @@ export default function AboutPage() {
             It is not a credit score. It says nothing about whether someone will repay a loan, and must never be used to decide who gets one.
           </p>
         </Card>
-        <Card className="enter" style={stagger(8)}>
+        <Card data-reveal>
           <h2 className="text-base font-semibold">What it can&apos;t do</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-ink-2">
             <li><span className="font-medium text-ink">Links, not causes.</span> Internet use and having an account go together. That doesn&apos;t prove internet access will get someone an account. The same applies to &ldquo;What would help most&rdquo;.</li>

@@ -61,8 +61,8 @@ function WhatHelps({ result }: { result: Prediction }) {
                   </span>
                 </div>
                 <div className="relative mt-1.5 h-2 rounded-full bg-canvas" aria-hidden>
-                  <div className="absolute inset-y-0 left-0 rounded-full bg-line-strong" style={{ width: `${before}%` }} />
-                  <div className="grow-x absolute inset-y-0 rounded-r-full bg-brand" style={{ left: `${before}%`, width: `${Math.max(1, after - before)}%`, ...stagger(i + 3) }} />
+                  <div className="absolute inset-y-0 left-0 rounded-full bg-line-strong transition-[width] duration-700 ease-out" style={{ width: `${before}%` }} />
+                  <div className="grow-x absolute inset-y-0 rounded-r-full bg-brand transition-[left,width] duration-700 ease-out" style={{ left: `${before}%`, width: `${Math.max(1, after - before)}%`, ...stagger(i + 3) }} />
                 </div>
                 <p className="mt-1 text-xs font-medium text-brand-ink">+<CountUp value={after - before} /> points</p>
               </li>
