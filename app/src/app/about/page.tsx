@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { ShieldCheck, Database, Brain, BarChart3, AppWindow, ArrowRight, AlertTriangle, Globe2, Wifi, GraduationCap, Briefcase, CalendarDays, Wallet, Smartphone, Users, House } from "lucide-react";
 import { Card, IconTile, PageHeader } from "@/components/ui";
-import { PhotoBanner } from "@/components/PhotoBanner";
-import marketPhoto from "../../../public/photos/vegetable-market.jpg";
 import { More } from "@/components/More";
 
 export const metadata: Metadata = { title: "About & method" };
@@ -57,7 +55,6 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader title="About & method" subtitle="How it works, how well, and how to use it fairly." />
-      <PhotoBanner className="enter mb-6" priority src={marketPhoto} alt="A crowded open-air vegetable market with traders and buyers" credit="Sehajpal Singh" focus="50% 70%" />
 
       <Card className="enter">
         <h2 className="text-base font-semibold">How it works</h2>
