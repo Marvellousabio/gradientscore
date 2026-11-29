@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Landmark, Smartphone, Users, Scale, UserRoundSearch, Sparkles, Target } from "lucide-react";
 import { insightFor } from "@/lib/insights";
+import { More } from "@/components/More";
 import { ButtonLink, Card, GroupBadge, StatCard } from "@/components/ui";
 import { PillarBars } from "@/components/PillarBars";
 import { GroupScatter, type Point } from "@/components/GroupScatter";
@@ -56,13 +57,20 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand"><Sparkles size={14} aria-hidden /> Key insight</p>
             <p className="mt-2 text-[20px] font-semibold leading-snug tracking-tight sm:text-[22px]">{insight.headline}</p>
             {insight.points.length > 0 && (
-              <ul className="mt-4 flex flex-col gap-2">
-                {insight.points.map((pt, i) => (
-                  <li key={pt} className="enter flex gap-2.5 text-[15px] leading-relaxed text-ink-2" style={{ "--i": i + 2 } as React.CSSProperties}>
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />{pt}
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-4 flex gap-2.5 text-[15px] leading-relaxed text-ink-2">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />{insight.points[0]}
+              </p>
+            )}
+            {insight.points.length > 1 && (
+              <More>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {insight.points.slice(1).map((pt) => (
+                    <li key={pt} className="flex gap-2.5 text-[15px] leading-relaxed text-ink-2">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />{pt}
+                    </li>
+                  ))}
+                </ul>
+              </More>
             )}
           </div>
           <div className="border-t border-line bg-brand-soft/60 p-5 sm:p-6 md:border-l md:border-t-0">

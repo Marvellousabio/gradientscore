@@ -19,7 +19,7 @@ export default function ExplorePage() {
     <>
       <PageHeader
         title="Country explorer"
-        subtitle="The Sustainable Finance Readiness Index scores each country from 0 to 100 on three equal pillars: inclusion, access infrastructure and green finance."
+        subtitle="Readiness for inclusive, green finance, scored 0–100."
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">

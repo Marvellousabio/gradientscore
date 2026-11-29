@@ -39,10 +39,10 @@ function WhatHelps({ result }: { result: Prediction }) {
         <Lightbulb size={18} className="text-brand" aria-hidden />
         <h2 className="text-base font-semibold">What would help most</h2>
       </div>
-      <p className="mt-1 text-[13px] text-muted">The same person, with one thing changed.</p>
+      <p className="mt-1 text-[13px] text-muted">One change at a time.</p>
       {levers.length === 0 ? (
         <p className="mt-4 rounded-md bg-canvas px-3 py-3 text-[15px] text-ink-2">
-          This profile already has the main levers in place: a phone, internet use, work and education.
+          Phone, internet, work and education are already in place.
         </p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
@@ -120,7 +120,7 @@ function Compare({ result, countries, comparing, onCompare }: {
         {comparing && <Loader2 size={14} className="animate-spin" aria-hidden />}
         {Math.abs(diff) < 2
           ? `About the same chance in ${cmp.name}.`
-          : `In ${cmp.name}, this person is ${Math.abs(diff)} points ${diff > 0 ? "more" : "less"} likely to have an account. Where someone lives matters more than any single personal trait.`}
+          : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} points in ${cmp.name}. Where someone lives matters more than any single personal trait.`}
       </p>
     </Card>
   );
@@ -155,7 +155,7 @@ export function ResultCard({ result, hasCountryPage, countries, comparing, onCom
                   {up ? <ArrowUpRight size={18} aria-hidden /> : <ArrowDownRight size={18} aria-hidden />}
                 </span>
                 <span className="flex-1 text-[15px] leading-snug">
-                  {f.factor} <span className="text-muted">{up ? "raises" : "lowers"} this score</span>
+                  {f.factor}<span className="sr-only"> {up ? "raises" : "lowers"} the chance</span>
                 </span>
                 <span className="text-xs font-medium text-muted">{strengthLabel(f.strength)}</span>
               </li>
@@ -198,7 +198,7 @@ export function ResultCard({ result, hasCountryPage, countries, comparing, onCom
 
       <p className="flex gap-2 px-1 text-[13px] leading-relaxed text-muted">
         <ShieldCheck size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden />
-        This shows patterns for groups of people, not a verdict on one person. Gender, income and location are used to find and close exclusion gaps, never to deny anyone credit.
+        A pattern for similar people, not a verdict on one person. Never use it to decide credit.
       </p>
     </div>
   );

@@ -31,12 +31,12 @@ export const UNBANKED_RANK: Map<string, number> = new Map(
 );
 
 const OPPORTUNITY: Record<Group, string> = {
-  Leaders: "Ready market for green finance products such as green savings, solar loans and climate insurance, delivered through existing accounts.",
-  "Inclusive but not green": "People are already banked. The opportunity is green products layered on existing accounts and payments.",
-  "Green but excluding": "Green finance exists but many people are shut out. The opportunity is inclusion first: low-cost accounts and mobile money.",
-  Lagging: "Biggest gap on both fronts. Start with basic access (mobile money, agents, simple accounts), then add green products.",
-  "Insufficient data": "Not enough data for a full picture. Treat any market decision here with care.",
-  "Not scored (high-income)": "Mature, mostly banked market, outside the index's focus. The inclusion opportunity is in the smaller groups still left out.",
+  Leaders: "Ready for green products: green savings, solar loans, climate insurance.",
+  "Inclusive but not green": "People are banked. Add green products to accounts they already use.",
+  "Green but excluding": "Green finance exists, but people are shut out. Start with low-cost accounts and mobile money.",
+  Lagging: "Start with basic access (mobile money, agents), then add green products.",
+  "Insufficient data": "Not enough data. Treat market decisions here with care.",
+  "Not scored (high-income)": "Mature, mostly banked market, outside the index's focus.",
 };
 
 export type Insight = { headline: string; points: string[]; opportunity: string };

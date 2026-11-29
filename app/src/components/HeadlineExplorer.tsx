@@ -114,17 +114,17 @@ export function HeadlineExplorer({ data }: { data: HeadlineData }) {
     {
       k: "unbanked", icon: Users, tone: "bg-danger-soft text-danger", label: "Adults without an account",
       value: <CountUp value={data.unbanked.total / 1e9} decimals={2} suffix=" billion" duration={1400} />,
-      note: `${data.unbanked.sharePct}% of adults across ${data.unbanked.economies} economies · Global Findex 2025`, cta: "See where they are",
+      note: `${data.unbanked.sharePct}% of adults · Global Findex 2025`, cta: "See where they are",
     },
     {
       k: "gender", icon: Landmark, tone: "bg-warn-soft text-warn", label: "Gender gap in account ownership",
       value: <CountUp value={data.gender.weighted} suffix=" pts" duration={1200} />,
-      note: "More men than women have an account. In Nigeria the gap is 22 points · Global Findex 2025", cta: "See it by region",
+      note: "Men ahead of women. Nigeria: 22 pts", cta: "See it by region",
     },
     {
       k: "leaders", icon: Leaf, tone: "bg-brand-soft text-brand", label: "Countries that lead on both",
       value: <><CountUp value={data.leaders.leaders} duration={1200} /><span className="text-xl font-medium text-muted"> of {data.leaders.scored}</span></>,
-      note: "Above the median on inclusion and green finance · Readiness Index", cta: "See the four groups",
+      note: "High on inclusion and green finance", cta: "See the four groups",
     },
   ];
 

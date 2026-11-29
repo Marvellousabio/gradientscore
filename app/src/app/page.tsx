@@ -6,6 +6,7 @@ import { fmt } from "@/lib/groups";
 import { WarmUp } from "@/components/WarmUp";
 import { CountUp } from "@/components/CountUp";
 import { HeadlineExplorer } from "@/components/HeadlineExplorer";
+import { PeopleStrip } from "@/components/PeopleStrip";
 import { headlineData } from "@/lib/headlineData";
 
 // Headline cards are clickable: each opens a chart of where its number comes from.
@@ -31,9 +32,8 @@ export default function Home() {
             <h1 className="enter mt-4 max-w-3xl text-[30px] font-semibold leading-[1.12] tracking-tight sm:text-[42px]" style={{ "--i": 1 } as React.CSSProperties}>
               See who is left out of formal finance, why, and where inclusive green finance can grow.
             </h1>
-            <p className="enter mt-4 max-w-2xl text-[16px] leading-relaxed text-white/85" style={{ "--i": 2 } as React.CSSProperties}>
-              Gradient Score predicts whether a type of person has an account, explains the reasons in plain English, and ranks
-              countries on how ready they are for finance that is both inclusive and sustainable.
+            <p className="enter mt-4 hidden max-w-2xl text-[16px] leading-relaxed text-white/85 sm:block" style={{ "--i": 2 } as React.CSSProperties}>
+              Predict who has an account, see why in plain English, and find markets ready for inclusive, green finance.
             </p>
             <div className="enter mt-7 flex flex-col gap-3 sm:flex-row" style={{ "--i": 3 } as React.CSSProperties}>
               <Link href="/check" className="press group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-brand-ink shadow-sm hover:bg-brand-soft">
@@ -68,6 +68,8 @@ export default function Home() {
         </div>
       </section>
 
+      <PeopleStrip />
+
       <HeadlineExplorer data={HEADLINE_DATA} />
 
       <div data-reveal className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -100,14 +102,14 @@ export default function Home() {
               <IconTile icon={Building2} />
               <div>
                 <p className="font-medium">Fintech product and lending teams</p>
-                <p className="mt-0.5 text-[15px] text-muted">See which groups are excluded, why, and which markets to prioritise.</p>
+                <p className="mt-0.5 text-[15px] text-muted">Who you&apos;re missing, and where to grow.</p>
               </div>
             </div>
             <div className="flex gap-3">
               <IconTile icon={Landmark} tone="info" />
               <div>
                 <p className="font-medium">Policymakers and regulators</p>
-                <p className="mt-0.5 text-[15px] text-muted">See where inclusion is weak, where green finance lags, and what drives both.</p>
+                <p className="mt-0.5 text-[15px] text-muted">Where inclusion and green finance lag.</p>
               </div>
             </div>
           </div>

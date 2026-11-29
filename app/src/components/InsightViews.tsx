@@ -176,7 +176,7 @@ export function UnbankedView({ d }: { d: ReturnType<typeof unbankedData> }) {
             content: (
               <>
                 <Bars rows={d.top} format={people} color="var(--color-danger)" />
-                <Callout tone="danger">A handful of large countries hold most of the excluded adults. Reaching them is where the biggest inclusion gains are for fintechs and policymakers.</Callout>
+                <Callout tone="danger">A few large countries hold most excluded adults. That&apos;s where the biggest gains are.</Callout>
               </>
             ),
           },
@@ -186,7 +186,7 @@ export function UnbankedView({ d }: { d: ReturnType<typeof unbankedData> }) {
             content: (
               <>
                 <Bars rows={d.byIncome} format={people} color="color-mix(in srgb, var(--color-danger) 60%, white)" />
-                <Callout>Exclusion is not only a poor-country problem: middle-income countries hold large numbers of unbanked adults because of their size.</Callout>
+                <Callout>Not just a poor-country problem: big middle-income countries hold many unbanked adults.</Callout>
               </>
             ),
           },
@@ -216,7 +216,7 @@ export function GenderView({ d }: { d: ReturnType<typeof genderData> }) {
             content: (
               <>
                 <Bars rows={d.byRegion} format={pts} color="var(--color-warn)" />
-                <Callout tone="warn">The gap is widest where overall inclusion is lowest. Products designed for women, such as agent networks and simple mobile accounts, close it fastest.</Callout>
+                <Callout tone="warn">Widest where inclusion is lowest. Agent networks and simple mobile accounts close it fastest.</Callout>
               </>
             ),
           },
@@ -226,7 +226,7 @@ export function GenderView({ d }: { d: ReturnType<typeof genderData> }) {
             content: d.womenLead.length ? (
               <>
                 <Bars rows={d.womenLead} format={(v) => `+${v.toFixed(1)} pts`} color="var(--color-brand)" />
-                <Callout>In these countries more women than men have an account. They show the gap is not inevitable.</Callout>
+                <Callout>More women than men have an account here. The gap isn&apos;t inevitable.</Callout>
               </>
             ) : <p className="text-muted">No country has more women than men with an account.</p>,
           },
@@ -268,7 +268,7 @@ export function LeadersView({ d, points, medians }: { d: ReturnType<typeof leade
                     <ul className="mt-3 flex flex-wrap gap-1.5">
                       {d.members[g].map((c) => (
                         <li key={c.code}>
-                          <Link href={`/explore/${c.code}`} className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-canvas px-3 text-[13px] hover:bg-line">
+                          <Link href={`/explore/${c.code}`} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-canvas px-3.5 text-[13px] hover:bg-line sm:h-8 sm:px-3">
                             {c.name}{c.score !== null && <span className="tnum text-muted">{c.score.toFixed(0)}</span>}
                           </Link>
                         </li>

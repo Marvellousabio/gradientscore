@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { ShieldCheck, Database, Brain, BarChart3, AppWindow, ArrowRight, AlertTriangle } from "lucide-react";
 import { Card, IconTile, PageHeader } from "@/components/ui";
+import { More } from "@/components/More";
 
 export const metadata: Metadata = { title: "About & method" };
 
 // All model facts below come from model/model_card.md (Yusuf, v1). Keep them in sync with it.
 
 const FLOW = [
-  { icon: Database, title: "Data", body: "Global Findex 2025 survey: 144,090 adults in 140 countries. Plus IMF access and climate data for the country index." },
-  { icon: Brain, title: "Model", body: "LightGBM predicts whether a person has an account. SHAP turns each prediction into three plain-English reasons." },
-  { icon: BarChart3, title: "Index", body: "Inclusion, access and green finance pillars, each 0–100, averaged equally into the Readiness score." },
-  { icon: AppWindow, title: "App", body: "Check a profile, see what would help most, compare countries, explore the index." },
+  { icon: Database, title: "Data", body: "Global Findex 2025: 144,090 adults, 140 countries. Plus IMF data." },
+  { icon: Brain, title: "Model", body: "LightGBM predicts who has an account. SHAP explains why." },
+  { icon: BarChart3, title: "Index", body: "Inclusion, access and green pillars → one 0–100 score." },
+  { icon: AppWindow, title: "App", body: "Check a profile, compare countries, explore the index." },
 ];
 
 const METRICS = [
@@ -51,7 +52,7 @@ const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
 export default function AboutPage() {
   return (
     <>
-      <PageHeader title="About & method" subtitle="How Gradient Score works, where the data comes from, how well the model performs, and what it must not be used for." />
+      <PageHeader title="About & method" subtitle="How it works, how well, and how to use it fairly." />
 
       <Card className="enter">
         <h2 className="text-base font-semibold">How it works</h2>
@@ -72,6 +73,8 @@ export default function AboutPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card className="enter" style={stagger(2)}>
           <h2 className="text-base font-semibold">The inclusion model</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">Predicts whether someone has a bank or mobile money account, from nine answers.</p>
+          <More>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
             <p><span className="font-medium text-ink">Predicts:</span> whether a person has an account at a bank or other formal financial institution, or a mobile money provider. About 74% of surveyed adults do.</p>
             <p><span className="font-medium text-ink">Trained on:</span> Global Findex 2025 (World Bank, surveyed in 2024): 144,090 adults aged 15 and over in 140 countries. Survey weights are used, so results reflect real populations.</p>
@@ -84,11 +87,12 @@ export default function AboutPage() {
           <p className="mt-3 text-[13px] leading-relaxed text-muted">
             Left out on purpose: questions like &ldquo;do you save at a bank?&rdquo;. Only account holders can do those, so using them would give the model the answer.
           </p>
+          </More>
         </Card>
 
         <Card className="enter" style={stagger(3)}>
           <h2 className="text-base font-semibold">How well it works</h2>
-          <p className="mt-1 text-[13px] text-muted">On the 20% of people the model never saw during training.</p>
+          <p className="mt-1 text-[13px] text-muted">Tested on people it never saw.</p>
           <table className="mt-4 w-full text-sm">
             <thead>
               <tr className="text-xs uppercase tracking-wide text-muted">
@@ -108,14 +112,14 @@ export default function AboutPage() {
             </tbody>
           </table>
           <p className="mt-4 rounded-md bg-brand-soft px-3 py-2.5 text-[13px] leading-relaxed text-brand-ink">
-            <span className="font-semibold">ROC-AUC 0.885 means:</span> take one person with an account and one without. The model ranks them correctly about 88 or 89 times in 100. Random guessing gets 50.
+            <span className="font-semibold">0.885 means:</span> it tells who has an account from who doesn&apos;t 88–89 times in 100. Guessing gets 50.
           </p>
         </Card>
       </div>
 
       <Card data-reveal className="mt-6">
         <h2 className="text-base font-semibold">Does it work everywhere?</h2>
-        <p className="mt-1 text-[13px] text-muted">ROC-AUC checked region by region, so it isn&apos;t only good for rich countries. Nigeria on its own: 0.894.</p>
+        <p className="mt-1 text-[13px] text-muted">Accuracy (ROC-AUC) by region. Nigeria: 0.894.</p>
         <ul className="mt-5 flex flex-col gap-3">
           {REGIONS.map((r, i) => (
             <li key={r.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[220px_minmax(0,1fr)_auto]">
@@ -128,28 +132,42 @@ export default function AboutPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[13px] leading-relaxed text-muted">
+        <More label="Why regions differ">
+        <p className="mt-2 text-[13px] leading-relaxed text-muted">
           Bars run from 0.5 (random guessing) to 1.0 (perfect). Most regions score a little lower than the overall 0.885. That&apos;s expected: countries in one region are more alike, so the model relies more on personal details. East Asia &amp; Pacific and the high-income countries score slightly higher.
         </p>
+        </More>
       </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Card data-reveal>
           <h2 className="text-base font-semibold">Why people are left out</h2>
-          <p className="mt-1 text-[13px] text-muted">What the model leans on most (SHAP importance), most important first.</p>
+          <p className="mt-1 text-[13px] text-muted">What matters most, from SHAP.</p>
           <ol className="mt-4 flex flex-col divide-y divide-line">
-            {DRIVERS.map((d, i) => (
+            {DRIVERS.slice(0, 3).map((d, i) => (
               <li key={d.name} className="flex gap-3 py-2.5">
                 <span className={`tnum grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${i === 0 ? "bg-brand text-white" : "bg-canvas text-ink-2"}`}>{i + 1}</span>
                 <p className="text-[15px] leading-snug"><span className="font-medium">{d.name}.</span> <span className="text-muted">{d.note}</span></p>
               </li>
             ))}
           </ol>
+          <More label="Show all 9" always>
+            <ol start={4} className="flex flex-col divide-y divide-line border-t border-line">
+              {DRIVERS.slice(3).map((d, i) => (
+                <li key={d.name} className="flex gap-3 py-2.5">
+                  <span className="tnum grid h-6 w-6 shrink-0 place-items-center rounded-full bg-canvas text-xs font-semibold text-ink-2">{i + 4}</span>
+                  <p className="text-[15px] leading-snug"><span className="font-medium">{d.name}.</span> <span className="text-muted">{d.note}</span></p>
+                </li>
+              ))}
+            </ol>
+          </More>
         </Card>
 
         <div className="flex flex-col gap-6">
           <Card data-reveal>
             <h2 className="text-base font-semibold">The Readiness Index</h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink-2">Three pillars (inclusion, access, green finance) averaged into one 0–100 score. High-income countries aren&apos;t scored.</p>
+            <More>
             <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
               <p><span className="font-medium text-ink">Inclusion:</span> account ownership, digital payments, formal saving, formal borrowing (Global Findex).</p>
               <p><span className="font-medium text-ink">Access:</span> bank branches, ATMs and mobile money agents per 100,000 adults, and mobile money accounts per 1,000 adults (IMF Financial Access Survey, latest year).</p>
@@ -157,6 +175,7 @@ export default function AboutPage() {
               <p>Each indicator is scaled 0–100 across countries and the pillars are averaged equally. Countries missing a whole pillar are marked &ldquo;Insufficient data&rdquo;, not guessed. High-income countries are not scored: the index focuses on low- and middle-income markets.</p>
               <p>Groups are based on the Inclusion and Green pillars only. The overall score also includes Access.</p>
             </div>
+            </More>
           </Card>
         </div>
       </div>
@@ -168,15 +187,17 @@ export default function AboutPage() {
             <h2 className="text-base font-semibold">Using it fairly</h2>
           </div>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-            The model uses gender, age and income to <span className="font-medium text-ink">find the people being left out and understand what holds them back</span>, never to turn anyone away. The goal is products and policies that bring these people in.
+            Gender, age and income are used to <span className="font-medium text-ink">find who is left out</span>, never to turn anyone away.
           </p>
           <p className="mt-3 flex gap-2 rounded-md bg-danger-soft px-3 py-2.5 text-[13px] font-medium leading-relaxed text-danger">
             <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
-            It is not a credit score. It says nothing about whether someone will repay a loan, and must never be used to decide who gets one.
+            Not a credit score. Never use it to decide who gets a loan.
           </p>
         </Card>
         <Card data-reveal>
           <h2 className="text-base font-semibold">What it can&apos;t do</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">Links, not causes. One survey year. Small samples per country. Patchy green data.</p>
+          <More>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-ink-2">
             <li><span className="font-medium text-ink">Links, not causes.</span> Internet use and having an account go together. That doesn&apos;t prove internet access will get someone an account. The same applies to &ldquo;What would help most&rdquo;.</li>
             <li><span className="font-medium text-ink">One snapshot.</span> One survey year, so it can&apos;t show change over time.</li>
@@ -184,6 +205,7 @@ export default function AboutPage() {
             <li><span className="font-medium text-ink">Self-reported answers.</span> People can make mistakes.</li>
             <li><span className="font-medium text-ink">Patchy green data.</span> The green pillar is the least certain part of the index.</li>
           </ul>
+          </More>
         </Card>
       </div>
 

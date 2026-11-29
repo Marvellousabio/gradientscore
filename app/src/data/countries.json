@@ -2,7 +2,7 @@
   "source": "country_master.csv",
   "is_mock": false,
   "index_source": "file",
-  "built_at": "2026-11-29T14:08:28.698Z",
+  "built_at": "2026-11-29T14:56:25.435Z",
   "headlines": {
     "unbanked_adults": 1269163242,
     "unbanked_share_pct": 22,

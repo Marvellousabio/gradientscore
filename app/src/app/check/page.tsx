@@ -22,7 +22,7 @@ export default function CheckPage({ searchParams }: PageProps<"/check">) {
     <>
       <PageHeader
         title="Check a profile"
-        subtitle="Describe a type of person. We estimate how likely they are to have a bank or mobile money account, and explain the top three reasons."
+        subtitle="How likely is this person to have an account, and why?"
       />
       <Suspense fallback={<Card><div className="skeleton h-96 w-full" /></Card>}>
         <FormWithCountry searchParams={searchParams} />

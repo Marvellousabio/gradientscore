@@ -16,7 +16,7 @@ const CARDS: { topic: Topic; icon: typeof Users; tone: string; stat: string; tab
 export default function InsightsPage() {
   return (
     <>
-      <PageHeader title="Insights" subtitle="The three numbers behind Gradient Score, each with the detail by country, region and income group. All from Global Findex 2025 and the Readiness Index." />
+      <PageHeader title="Insights" subtitle="The three numbers behind Gradient Score, in detail." />
       <div className="grid gap-4 lg:grid-cols-3">
         {CARDS.map((c, i) => {
           const Icon = c.icon;

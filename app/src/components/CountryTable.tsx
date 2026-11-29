@@ -77,16 +77,17 @@ export function CountryTable({ rows }: { rows: Row[] }) {
       ) : (
         <>
           {/* Desktop table */}
-          <table className="mt-5 hidden w-full text-left text-sm md:table">
+          <div className="mt-5 hidden overflow-x-auto md:block">
+          <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
               <tr className="text-xs uppercase tracking-wide text-muted">
                 <th className="rounded-l-md bg-canvas px-3 py-2.5 font-medium">Rank</th>
                 <th className="bg-canvas px-3 py-2.5 font-medium">Country</th>
                 <th className="bg-canvas px-3 py-2.5 font-medium">Group</th>
                 <th className="bg-canvas px-3 py-2.5 text-right font-medium">No account</th>
-                <th className="bg-canvas px-3 py-2.5 text-right font-medium">Inclusion</th>
-                <th className="bg-canvas px-3 py-2.5 text-right font-medium">Access</th>
-                <th className="bg-canvas px-3 py-2.5 text-right font-medium">Green</th>
+                <th className="hidden bg-canvas px-3 py-2.5 text-right font-medium xl:table-cell">Inclusion</th>
+                <th className="hidden bg-canvas px-3 py-2.5 text-right font-medium xl:table-cell">Access</th>
+                <th className="hidden bg-canvas px-3 py-2.5 text-right font-medium xl:table-cell">Green</th>
                 <th className="rounded-r-md bg-canvas px-3 py-2.5 text-right font-medium">Readiness</th>
               </tr>
             </thead>
@@ -109,14 +110,15 @@ export function CountryTable({ rows }: { rows: Row[] }) {
                       </span>
                     )}
                   </td>
-                  <td className="tnum px-3 py-3 text-right">{fmt.score(r.inclusion_pillar)}</td>
-                  <td className="tnum px-3 py-3 text-right">{fmt.score(r.access_pillar)}</td>
-                  <td className="tnum px-3 py-3 text-right">{fmt.score(r.green_pillar)}</td>
+                  <td className="tnum hidden px-3 py-3 text-right xl:table-cell">{fmt.score(r.inclusion_pillar)}</td>
+                  <td className="tnum hidden px-3 py-3 text-right xl:table-cell">{fmt.score(r.access_pillar)}</td>
+                  <td className="tnum hidden px-3 py-3 text-right xl:table-cell">{fmt.score(r.green_pillar)}</td>
                   <td className="tnum px-3 py-3 text-right text-base font-semibold">{fmt.score(r.readiness_score)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
 
           {/* Mobile list */}
           <ul className="mt-4 flex flex-col divide-y divide-line md:hidden">
