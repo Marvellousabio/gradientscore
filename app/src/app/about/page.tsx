@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { ShieldCheck, Database, Brain, BarChart3, AppWindow, ArrowRight, AlertTriangle } from "lucide-react";
+import { ShieldCheck, Database, Brain, BarChart3, AppWindow, ArrowRight, AlertTriangle, Globe2, Wifi, GraduationCap, Briefcase, CalendarDays, Wallet, Smartphone, Users, House } from "lucide-react";
 import { Card, IconTile, PageHeader } from "@/components/ui";
+import { PhotoBanner } from "@/components/PhotoBanner";
+import marketPhoto from "../../../public/photos/vegetable-market.jpg";
 import { More } from "@/components/More";
 
 export const metadata: Metadata = { title: "About & method" };
@@ -14,11 +16,13 @@ const FLOW = [
   { icon: AppWindow, title: "App", body: "Check a profile, compare countries, explore the index." },
 ];
 
+// From model/model_card.md. Values on a 0–1 scale; bars start at 0.5 so the difference is visible.
 const METRICS = [
-  { label: "ROC-AUC", ours: "0.885", base: "0.870" },
-  { label: "F1 score", ours: "0.878", base: "0.869" },
-  { label: "Accuracy", ours: "82.3%", base: "80.9%" },
+  { label: "ROC-AUC", ours: 0.885, base: 0.870, fmt: (v: number) => v.toFixed(3) },
+  { label: "F1 score", ours: 0.878, base: 0.869, fmt: (v: number) => v.toFixed(3) },
+  { label: "Accuracy", ours: 0.823, base: 0.809, fmt: (v: number) => `${(v * 100).toFixed(1)}%` },
 ];
+const barPct = (v: number) => ((v - 0.5) / 0.5) * 100;
 
 const REGIONS = [
   { name: "Europe & Central Asia", owned: 72, auc: 0.825 },
@@ -31,15 +35,15 @@ const REGIONS = [
 ];
 
 const DRIVERS = [
-  { name: "Country", note: "About 3.5 times more important than the next factor. The same person can have very different chances in different countries." },
-  { name: "Internet use", note: "People who don't use the internet are much less likely to have an account." },
-  { name: "Education", note: "More education, higher chance. University gives the biggest boost." },
-  { name: "Having work", note: "Working or looking for work raises the chance." },
-  { name: "Age", note: "The youngest adults are the most left out." },
-  { name: "Income", note: "Richer people within a country are more likely to have an account." },
-  { name: "Owning a phone", note: "Only about 1 in 10 people has no phone, but for them it is one of the biggest barriers." },
-  { name: "Gender", note: "Women are a little less likely to have an account, even with the same income, education and work." },
-  { name: "Town or village", note: "Barely matters once internet, income and education are known." },
+  { name: "Country", icon: Globe2, note: "About 3.5 times more important than the next factor. The same person can have very different chances in different countries." },
+  { name: "Internet use", icon: Wifi, note: "People who don't use the internet are much less likely to have an account." },
+  { name: "Education", icon: GraduationCap, note: "More education, higher chance. University gives the biggest boost." },
+  { name: "Having work", icon: Briefcase, note: "Working or looking for work raises the chance." },
+  { name: "Age", icon: CalendarDays, note: "The youngest adults are the most left out." },
+  { name: "Income", icon: Wallet, note: "Richer people within a country are more likely to have an account." },
+  { name: "Owning a phone", icon: Smartphone, note: "Only about 1 in 10 people has no phone, but for them it is one of the biggest barriers." },
+  { name: "Gender", icon: Users, note: "Women are a little less likely to have an account, even with the same income, education and work." },
+  { name: "Town or village", icon: House, note: "Barely matters once internet, income and education are known." },
 ];
 
 const INPUTS = [
@@ -53,6 +57,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader title="About & method" subtitle="How it works, how well, and how to use it fairly." />
+      <PhotoBanner className="enter mb-6" priority src={marketPhoto} alt="A crowded open-air vegetable market with traders and buyers" credit="Sehajpal Singh" focus="50% 70%" />
 
       <Card className="enter">
         <h2 className="text-base font-semibold">How it works</h2>
@@ -93,24 +98,25 @@ export default function AboutPage() {
         <Card className="enter" style={stagger(3)}>
           <h2 className="text-base font-semibold">How well it works</h2>
           <p className="mt-1 text-[13px] text-muted">Tested on people it never saw.</p>
-          <table className="mt-4 w-full text-sm">
-            <thead>
-              <tr className="text-xs uppercase tracking-wide text-muted">
-                <th className="rounded-l-md bg-canvas px-3 py-2 text-left font-medium">Measure</th>
-                <th className="bg-canvas px-3 py-2 text-right font-medium">Baseline</th>
-                <th className="rounded-r-md bg-canvas px-3 py-2 text-right font-medium">Our model</th>
-              </tr>
-            </thead>
-            <tbody>
-              {METRICS.map((m) => (
-                <tr key={m.label} className="border-b border-line last:border-0">
-                  <td className="px-3 py-2.5">{m.label}</td>
-                  <td className="tnum px-3 py-2.5 text-right text-muted">{m.base}</td>
-                  <td className="tnum px-3 py-2.5 text-right text-base font-semibold text-brand-ink">{m.ours}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="mt-4 flex flex-col gap-4">
+            {METRICS.map((m, i) => (
+              <li key={m.label}>
+                <div className="flex items-baseline justify-between">
+                  <span className="text-sm font-medium">{m.label}</span>
+                  <span className="tnum text-lg font-semibold text-brand-ink">{m.fmt(m.ours)}</span>
+                </div>
+                <div className="mt-1.5 flex flex-col gap-1" aria-hidden>
+                  <div className="h-2.5 rounded-full bg-canvas"><div className="grow-x h-2.5 rounded-full bg-brand" style={{ width: `${barPct(m.ours)}%`, ...stagger(i) }} /></div>
+                  <div className="h-1.5 rounded-full bg-canvas"><div className="grow-x h-1.5 rounded-full bg-line-strong" style={{ width: `${barPct(m.base)}%`, ...stagger(i) }} /></div>
+                </div>
+                <p className="tnum mt-1 text-xs text-muted">Baseline: {m.fmt(m.base)}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 flex items-center gap-3 text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-brand" />Our model (LightGBM)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-4 rounded-full bg-line-strong" />Baseline</span>
+          </p>
           <p className="mt-4 rounded-md bg-brand-soft px-3 py-2.5 text-[13px] leading-relaxed text-brand-ink">
             <span className="font-semibold">0.885 means:</span> it tells who has an account from who doesn&apos;t 88–89 times in 100. Guessing gets 50.
           </p>
@@ -146,16 +152,16 @@ export default function AboutPage() {
           <ol className="mt-4 flex flex-col divide-y divide-line">
             {DRIVERS.slice(0, 3).map((d, i) => (
               <li key={d.name} className="flex gap-3 py-2.5">
-                <span className={`tnum grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${i === 0 ? "bg-brand text-white" : "bg-canvas text-ink-2"}`}>{i + 1}</span>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-md ${i === 0 ? "bg-brand text-white" : "bg-brand-soft text-brand"}`}><d.icon size={16} strokeWidth={1.75} aria-hidden /></span>
                 <p className="text-[15px] leading-snug"><span className="font-medium">{d.name}.</span> <span className="text-muted">{d.note}</span></p>
               </li>
             ))}
           </ol>
           <More label="Show all 9" always>
             <ol start={4} className="flex flex-col divide-y divide-line border-t border-line">
-              {DRIVERS.slice(3).map((d, i) => (
+              {DRIVERS.slice(3).map((d) => (
                 <li key={d.name} className="flex gap-3 py-2.5">
-                  <span className="tnum grid h-6 w-6 shrink-0 place-items-center rounded-full bg-canvas text-xs font-semibold text-ink-2">{i + 4}</span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-canvas text-muted"><d.icon size={16} strokeWidth={1.75} aria-hidden /></span>
                   <p className="text-[15px] leading-snug"><span className="font-medium">{d.name}.</span> <span className="text-muted">{d.note}</span></p>
                 </li>
               ))}
