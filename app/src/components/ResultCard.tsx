@@ -120,7 +120,7 @@ function Compare({ result, countries, comparing, onCompare }: {
         {comparing && <Loader2 size={14} className="animate-spin" aria-hidden />}
         {Math.abs(diff) < 2
           ? `About the same chance in ${cmp.name}.`
-          : `In ${cmp.name}, this person is ${Math.abs(diff)} points ${diff > 0 ? "more" : "less"} likely to have an account. Country context matters as much as personal traits.`}
+          : `In ${cmp.name}, this person is ${Math.abs(diff)} points ${diff > 0 ? "more" : "less"} likely to have an account. Where someone lives matters more than any single personal trait.`}
       </p>
     </Card>
   );

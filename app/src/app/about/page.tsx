@@ -155,6 +155,7 @@ export default function AboutPage() {
               <p><span className="font-medium text-ink">Access:</span> bank branches, ATMs and mobile money agents per 100,000 adults, and mobile money accounts per 1,000 adults (IMF Financial Access Survey, latest year).</p>
               <p><span className="font-medium text-ink">Green finance:</span> green bonds per adult (2020–24), environmental taxes as a share of GDP, and public investment in renewable energy (IMF climate indicators).</p>
               <p>Each indicator is scaled 0–100 across countries and the pillars are averaged equally. Countries missing a whole pillar are marked &ldquo;Insufficient data&rdquo;, not guessed. High-income countries are not scored: the index focuses on low- and middle-income markets.</p>
+              <p>Groups are based on the Inclusion and Green pillars only. The overall score also includes Access.</p>
             </div>
           </Card>
         </div>
