@@ -70,7 +70,7 @@ A model can look good on average but fail in poorer regions. So we checked each 
 
 The model works well in every region, including the ones where the most people are left out.
 
-The scores for each region are a little lower than the overall score. That's expected. Within one region, countries are more alike, so the model has to depend more on personal details and less on which country someone is from.
+Most regions score a little lower than the overall 0.885. That's expected. Within one region, countries are more alike, so the model has to depend more on personal details and less on which country someone is from. East Asia & Pacific and the high-income countries score slightly higher.
 
 ## What we learned: why people are left out
 
