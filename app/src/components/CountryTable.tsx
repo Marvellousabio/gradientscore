@@ -7,6 +7,7 @@ import type { Country } from "@/lib/countries";
 import { GROUPS, type Group } from "@/lib/contract";
 import { fmt } from "@/lib/groups";
 import { GroupBadge } from "./ui";
+import { Flag } from "./Flag";
 
 type Row = Country & { rank: number | null; unbanked: number | null };
 
@@ -96,7 +97,8 @@ export function CountryTable({ rows }: { rows: Row[] }) {
                 <tr key={r.country_code} className="group border-b border-line last:border-0 hover:bg-brand-soft/50">
                   <td className="tnum px-3 py-3 text-muted">{r.rank ?? "—"}</td>
                   <td className="px-3 py-3">
-                    <Link href={`/explore/${r.country_code}`} className="font-medium text-ink after:absolute after:inset-0 group-hover:text-brand-ink" style={{ position: "relative" }}>
+                    <Link href={`/explore/${r.country_code}`} className="inline-flex items-center gap-2 font-medium text-ink after:absolute after:inset-0 group-hover:text-brand-ink" style={{ position: "relative" }}>
+                      <Flag code={r.country_code} />
                       {r.country_name}
                     </Link>
                     <span className="block text-xs text-muted">{r.region}</span>
@@ -127,7 +129,7 @@ export function CountryTable({ rows }: { rows: Row[] }) {
                 <Link href={`/explore/${r.country_code}`} className="flex items-center gap-3 py-3">
                   <span className="tnum w-6 text-sm text-muted">{r.rank ?? "—"}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{r.country_name}</span>
+                    <span className="flex items-center gap-2 font-medium"><Flag code={r.country_code} /><span className="truncate">{r.country_name}</span></span>
                     <span className="mt-1 block"><GroupBadge group={r.group} size="sm" /></span>
                   </span>
                   <span className="tnum text-right">

@@ -22,12 +22,12 @@ export default function ExplorePage() {
         subtitle="Readiness for inclusive, green finance, scored 0–100."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-6">
         <Card className="min-w-0">
           <h2 className="text-base font-semibold">Ranking</h2>
           <div className="mt-4"><CountryTable rows={rows} /></div>
         </Card>
-        <Card className="order-first min-w-0 self-start xl:order-none">
+        <Card className="order-first min-w-0">
           <h2 className="text-base font-semibold">Inclusion vs green finance</h2>
           <p className="mt-1 text-[13px] text-muted">Dashed lines are the medians. Tap a dot to open the country.</p>
           <GroupScatter points={points} medians={MEDIANS} />

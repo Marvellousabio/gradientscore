@@ -7,6 +7,7 @@ import type { Prediction } from "@/lib/contract";
 import { fmt } from "@/lib/groups";
 import { Gauge } from "./Gauge";
 import { CountUp } from "./CountUp";
+import { Flag } from "./Flag";
 import { Card, GroupBadge } from "./ui";
 
 const BAND_STYLE = {
@@ -80,8 +81,8 @@ function Compare({ result, countries, comparing, onCompare }: {
   const cmp = result.comparison;
   if (!cmp) return null;
   const rows = [
-    { name: result.country.name, p: result.inclusion_probability, here: true },
-    { name: cmp.name, p: cmp.probability, here: false },
+    { name: result.country.name, code: result.country.code, p: result.inclusion_probability, here: true },
+    { name: cmp.name, code: cmp.code, p: cmp.probability, here: false },
   ];
   const diff = pctOf(cmp.probability) - pctOf(result.inclusion_probability);
   return (
@@ -107,7 +108,7 @@ function Compare({ result, countries, comparing, onCompare }: {
         {rows.map((r, i) => (
           <div key={r.here ? "here" : cmp.code}>
             <div className="flex justify-between text-sm">
-              <span className={r.here ? "font-semibold" : ""}>{r.name}</span>
+              <span className={`inline-flex items-center gap-2 ${r.here ? "font-semibold" : ""}`}><Flag code={r.code} size={18} />{r.name}</span>
               <span className="font-semibold"><CountUp value={pctOf(r.p)} suffix="%" /></span>
             </div>
             <div className="mt-1.5 h-2.5 rounded-full bg-canvas">
@@ -179,7 +180,7 @@ export function ResultCard({ result, hasCountryPage, countries, comparing, onCom
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[13px] text-muted">Country readiness</p>
-            <p className="mt-0.5 text-base font-semibold">{result.country.name}</p>
+            <p className="mt-0.5 flex items-center gap-2 text-base font-semibold"><Flag code={result.country.code} />{result.country.name}</p>
           </div>
           <p className="tnum text-right">
             <span className="text-[28px] font-semibold leading-none tracking-tight">{fmt.score(result.country.readiness_score)}</span>

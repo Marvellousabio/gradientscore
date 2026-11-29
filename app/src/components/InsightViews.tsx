@@ -11,6 +11,7 @@ import type { unbankedData, genderData, leadersData } from "@/lib/insightPages";
 import { Bars } from "./Bars";
 import { GroupScatter, GroupLegend, type Point } from "./GroupScatter";
 import { CountUp } from "./CountUp";
+import { Flag } from "./Flag";
 
 const people = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : `${Math.round(n / 1e3)}K`);
 const st = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -128,7 +129,7 @@ function CountryTable({ rows, columns }: { rows: TableRow[]; columns: { label: s
             {shown.map((r) => (
               <tr key={r.code} className="border-b border-line last:border-0 hover:bg-brand-soft/40">
                 <td className="px-3 py-2.5">
-                  <Link href={`/explore/${r.code}`} className="font-medium hover:text-brand-ink hover:underline">{r.name}</Link>
+                  <Link href={`/explore/${r.code}`} className="inline-flex items-center gap-2 font-medium hover:text-brand-ink hover:underline"><Flag code={r.code} size={18} />{r.name}</Link>
                   <span className="block text-xs text-muted">{r.region}</span>
                 </td>
                 {columns.map((c, i) => (
@@ -269,7 +270,7 @@ export function LeadersView({ d, points, medians }: { d: ReturnType<typeof leade
                       {d.members[g].map((c) => (
                         <li key={c.code}>
                           <Link href={`/explore/${c.code}`} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-canvas px-3.5 text-[13px] hover:bg-line sm:h-8 sm:px-3">
-                            {c.name}{c.score !== null && <span className="tnum text-muted">{c.score.toFixed(0)}</span>}
+                            <Flag code={c.code} size={16} />{c.name}{c.score !== null && <span className="tnum text-muted">{c.score.toFixed(0)}</span>}
                           </Link>
                         </li>
                       ))}

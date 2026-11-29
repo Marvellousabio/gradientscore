@@ -8,6 +8,7 @@ import { CountUp } from "@/components/CountUp";
 import { HeadlineExplorer } from "@/components/HeadlineExplorer";
 import { PeopleStrip } from "@/components/PeopleStrip";
 import { WhoItsFor } from "@/components/WhoItsFor";
+import { Flag } from "@/components/Flag";
 import { headlineData } from "@/lib/headlineData";
 
 // Headline cards are clickable: each opens a chart of where its number comes from.
@@ -86,7 +87,7 @@ export default function Home() {
               <li key={c.country_code}>
                 <Link href={`/explore/${c.country_code}`} className="group -mx-2 flex items-center gap-3 rounded-md px-2 py-3 transition-colors hover:bg-canvas hover:text-brand-ink">
                   <span className="tnum w-5 text-sm text-muted">{i + 1}</span>
-                  <span className="flex-1 font-medium">{c.country_name}</span>
+                  <span className="flex flex-1 items-center gap-2.5 font-medium"><Flag code={c.country_code} />{c.country_name}</span>
                   <span className="hidden sm:inline"><GroupBadge group={c.group} size="sm" /></span>
                   <span className="tnum w-12 text-right font-semibold">{fmt.score(c.readiness_score)}</span>
                   <ArrowRight size={15} className="-ml-1 text-muted opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />

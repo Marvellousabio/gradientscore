@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Landmark, Smartphone, Users, Scale, UserRoundSearch, Sparkles, Target } from "lucide-react";
 import { insightFor } from "@/lib/insights";
 import { More } from "@/components/More";
+import { Flag } from "@/components/Flag";
 import { ButtonLink, Card, GroupBadge, StatCard } from "@/components/ui";
 import { PillarBars } from "@/components/PillarBars";
 import { GroupScatter, type Point } from "@/components/GroupScatter";
@@ -45,7 +46,7 @@ export default async function CountryPage({ params }: PageProps<"/explore/[code]
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-muted">{c.region} · {c.income_group}</p>
-          <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-tight">{c.country_name}</h1>
+          <h1 className="mt-1 flex items-center gap-3 text-[30px] font-semibold leading-tight tracking-tight"><Flag code={c.country_code} size={36} />{c.country_name}</h1>
           <div className="mt-2"><GroupBadge group={c.group} /></div>
         </div>
         <ButtonLink href={`/check?country=${c.country_code}`} icon={UserRoundSearch}>Check a profile here</ButtonLink>

@@ -11,7 +11,8 @@
     "predev": "node scripts/sync-model.mjs && node scripts/build-data.mjs",
     "prebuild": "node scripts/sync-model.mjs && node scripts/build-data.mjs",
     "sync-model": "node scripts/sync-model.mjs",
-    "model": "..\\.venv\\Scripts\\python.exe api/py/predict.py"
+    "model": "..\\.venv\\Scripts\\python.exe api/py/predict.py",
+    "flags": "node scripts/build-flags.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -29,6 +30,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "flag-icons": "^7.6.0",
+    "i18n-iso-countries": "^7.14.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

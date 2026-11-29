@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Flag } from "./Flag";
 
 export type BarRow = { code?: string; label: string; value: number; note?: string };
 const st = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -14,7 +15,7 @@ export function Bars({ rows, format, color }: { rows: BarRow[]; format: (v: numb
         const inner = (
           <>
             <span className="tnum w-5 shrink-0 text-xs text-muted">{i + 1}</span>
-            <span className="min-w-0 flex-1 truncate text-sm sm:w-44 sm:flex-none">{r.label}</span>
+            <span className="flex min-w-0 flex-1 items-center gap-2 text-sm sm:w-44 sm:flex-none">{r.code && <Flag code={r.code} size={18} />}<span className="truncate">{r.label}</span></span>
             <span className="tnum shrink-0 text-right text-sm font-semibold sm:order-last sm:w-16">{format(r.value)}</span>
             <span className="relative order-last h-2.5 basis-full overflow-hidden rounded-sm bg-canvas sm:order-none sm:h-6 sm:basis-auto sm:flex-1">
               <span className="grow-x absolute inset-y-0 left-0 rounded-sm" style={{ width: `${(Math.max(0, r.value) / max) * 100}%`, background: color, ...st(i) }} />

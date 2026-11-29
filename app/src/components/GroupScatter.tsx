@@ -48,7 +48,7 @@ export function GroupScatter({ points, medians, highlight }: { points: Point[]; 
 export function GroupLegend() {
   const groups = Object.keys(GROUP_STYLE).filter((g) => g !== "Insufficient data") as Group[];
   return (
-    <ul className="grid gap-2 sm:grid-cols-2">
+    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {groups.map((g) => (
         <li key={g} className="flex gap-2 text-[13px] leading-snug">
           <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: GROUP_STYLE[g].color }} aria-hidden />
