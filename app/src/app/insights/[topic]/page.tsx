@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
+import genderPhoto from "../../../../public/photos/gender-gap.jpg";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { GenderView, LeadersView, UnbankedView } from "@/components/InsightViews";
@@ -40,6 +42,23 @@ export default async function InsightPage({ params }: PageProps<"/insights/[topi
       <p className="text-xs font-semibold uppercase tracking-wider text-brand">{meta.kicker}</p>
       <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">{meta.title}</h1>
       <p className="mb-6 mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted">{meta.summary}</p>
+
+      {t === "gender-gap" && (
+        <figure className="relative mb-6 aspect-[16/9] overflow-hidden rounded-lg bg-line sm:aspect-[21/8]">
+          <Image
+            src={genderPhoto}
+            alt="A young woman smiling while holding a mobile phone"
+            fill
+            priority
+            sizes="(min-width: 1024px) 1100px, 100vw"
+            placeholder="blur"
+            className="object-cover object-[50%_30%]"
+          />
+          <figcaption className="absolute bottom-2 left-2 rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white backdrop-blur-sm">
+            Photo: Hassan Kibwana / Unsplash
+          </figcaption>
+        </figure>
+      )}
 
       <section className="rounded-lg border border-line bg-surface p-5 sm:p-6">
         {t === "unbanked" && <UnbankedView d={unbankedData()} />}

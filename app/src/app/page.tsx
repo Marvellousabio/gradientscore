@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Globe2, UserRoundSearch, Landmark, Building2, Smartphone } from "lucide-react";
-import { ButtonLink, Card, GroupBadge, IconTile } from "@/components/ui";
+import { ArrowRight, ArrowUpRight, Globe2, UserRoundSearch, Smartphone } from "lucide-react";
+import { Card, GroupBadge } from "@/components/ui";
 import { RANKED } from "@/lib/countries";
 import { fmt } from "@/lib/groups";
 import { WarmUp } from "@/components/WarmUp";
 import { CountUp } from "@/components/CountUp";
 import { HeadlineExplorer } from "@/components/HeadlineExplorer";
 import { PeopleStrip } from "@/components/PeopleStrip";
+import { WhoItsFor } from "@/components/WhoItsFor";
 import { headlineData } from "@/lib/headlineData";
 
 // Headline cards are clickable: each opens a chart of where its number comes from.
@@ -95,28 +96,7 @@ export default function Home() {
           </ol>
         </Card>
 
-        <Card>
-          <h2 className="text-base font-semibold">Who it&apos;s for</h2>
-          <div className="mt-4 flex flex-col gap-4">
-            <div className="flex gap-3">
-              <IconTile icon={Building2} />
-              <div>
-                <p className="font-medium">Fintech product and lending teams</p>
-                <p className="mt-0.5 text-[15px] text-muted">Who you&apos;re missing, and where to grow.</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <IconTile icon={Landmark} tone="info" />
-              <div>
-                <p className="font-medium">Policymakers and regulators</p>
-                <p className="mt-0.5 text-[15px] text-muted">Where inclusion and green finance lag.</p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-6 border-t border-line pt-5">
-            <ButtonLink href="/about" variant="secondary" icon={ArrowRight}>How it works</ButtonLink>
-          </div>
-        </Card>
+        <WhoItsFor />
       </div>
     </>
   );
